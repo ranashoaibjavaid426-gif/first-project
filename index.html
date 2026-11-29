@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -127,13 +128,13 @@
 <div class="modal" id="depositModal">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>Deposit Funds (Real JazzCash/EasyPaisa)</h3>
+      <h3>Deposit Funds (JazzCash)</h3>
       <button class="close-btn" onclick="closeModal('depositModal')">&times;</button>
     </div>
     <div class="account-info">
       <strong>Official Deposit Account:</strong><br>
-      Number: <span style="color:var(--accent-gold); font-weight:bold;">0300-0000000</span><br>
-      Account Title: <strong>Javaid Iqbal (RKD)</strong>
+      JazzCash Number: <span style="color:var(--accent-gold); font-weight:bold;">03005589426</span><br>
+      Account Title: <strong>Rana Shoaib / Javaid Iqbal</strong>
     </div>
     <input type="number" id="depAmount" placeholder="Amount Sent (Min Rs. 100)">
     <input type="text" id="depTid" placeholder="Enter 11-digit Transaction ID (TID)">
@@ -191,7 +192,7 @@
     if (!u || !p) { alert('Enter phone/username and PIN.'); return; }
     
     if (!usersData[u]) {
-      usersData[u] = { pin: p, balance: 500 }; // New user bonus Rs. 500
+      usersData[u] = { pin: p, balance: 500 }; // Bonus Rs. 500
     }
     if (usersData[u].pin !== p) { alert('Incorrect PIN!'); return; }
 
