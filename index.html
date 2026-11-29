@@ -1,564 +1,697 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RKD Gaming - Rocket Crash (Real Wallet)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #07090e; color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 15px; }
-    
-    /* Top Navbar */
-    .header { width: 100%; max-width: 750px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #111521; border-radius: 12px; border: 1px solid #1f2638; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #f59e0b; cursor: pointer; user-select: none; }
-    .wallet-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .balance { background: #1a2030; padding: 8px 14px; border-radius: 8px; font-weight: 700; color: #10b981; border: 1px solid #28324a; font-size: 15px; }
-    .btn { padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.2s; }
-    .btn-deposit { background: #10b981; color: #000; }
-    .btn-deposit:hover { background: #059669; color: #fff; }
-    .btn-withdraw { background: #ef4444; color: #fff; }
-    .btn-withdraw:hover { background: #dc2626; }
-    .btn-logout { background: #374151; color: #d1d5db; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RKD Crash Game - Official</title>
+<style>
+  :root {
+    --bg-dark: #0b0e14;
+    --bg-card: #151b28;
+    --bg-input: #1e2638;
+    --accent-green: #10b981;
+    --accent-green-hover: #059669;
+    --accent-red: #ef4444;
+    --accent-gold: #f59e0b;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+  }
 
-    /* Game Canvas Area */
-    .game-container { width: 100%; max-width: 750px; background: #0d111a; border: 2px solid #1e2536; border-radius: 14px; position: relative; overflow: hidden; height: 320px; display: flex; justify-content: center; align-items: center; margin-bottom: 15px; }
-    canvas { width: 100%; height: 100%; display: block; }
-    .multiplier-display { position: absolute; text-align: center; pointer-events: none; }
-    .multiplier-text { font-size: 52px; font-weight: 900; color: #fff; text-shadow: 0 0 20px rgba(245, 158, 11, 0.5); }
-    .status-text { font-size: 18px; font-weight: 700; margin-top: 5px; letter-spacing: 1px; }
-    .crashed { color: #ef4444 !important; }
-    .flying { color: #10b981; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+  }
 
-    /* Controls */
-    .controls { width: 100%; max-width: 750px; background: #111521; padding: 18px; border-radius: 14px; border: 1px solid #1f2638; display: flex; flex-direction: column; gap: 15px; }
-    .bet-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .input-group { flex: 1; min-width: 180px; }
-    .input-group label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
-    .input-group input { width: 100%; padding: 12px; background: #07090e; border: 1px solid #2d3748; border-radius: 8px; color: #fff; font-size: 18px; font-weight: 700; }
-    .quick-bets { display: flex; gap: 8px; flex-wrap: wrap; }
-    .q-btn { background: #1f2638; color: #fff; border: 1px solid #2e3852; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .q-btn:hover { background: #2d3748; }
-    .action-btn { width: 100%; padding: 16px; border: none; border-radius: 10px; font-size: 20px; font-weight: 900; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; }
-    .btn-bet { background: #f59e0b; color: #000; }
-    .btn-cashout { background: #10b981; color: #000; animation: pulse 1s infinite; }
-    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
 
-    /* History Bar */
-    .history-box { width: 100%; max-width: 750px; margin-top: 15px; background: #111521; padding: 14px; border-radius: 12px; border: 1px solid #1f2638; }
-    .history-box h4 { font-size: 14px; color: #9ca3af; margin-bottom: 10px; }
-    .tx-list { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .tx-item { background: #07090e; padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #f59e0b; }
+  header {
+    background-color: var(--bg-card);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #252f44;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
 
-    /* Modals */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100; padding: 15px; }
-    .modal-content { background: #111521; border: 1px solid #2d3748; border-radius: 14px; padding: 22px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #1f2638; padding-bottom: 10px; }
-    .close-btn { background: none; border: none; color: #9ca3af; font-size: 22px; cursor: pointer; }
-    .form-field { margin-bottom: 12px; }
-    .form-field label { display: block; font-size: 13px; color: #d1d5db; margin-bottom: 5px; }
-    .form-field input, .form-field select { width: 100%; padding: 10px; background: #07090e; border: 1px solid #374151; border-radius: 8px; color: #fff; font-size: 14px; }
-    .account-card { background: #1a2030; padding: 12px; border-radius: 8px; margin-bottom: 12px; border: 1px dashed #f59e0b; font-size: 13px; line-height: 1.6; }
-    .admin-card { background: #07090e; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #2d3748; font-size: 12px; }
-    .admin-actions { display: flex; gap: 6px; margin-top: 6px; }
-  </style>
+  .brand {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  .brand span {
+    color: #fff;
+  }
+
+  .wallet-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .balance-box {
+    background: var(--bg-input);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent-green);
+    border: 1px solid #2d3852;
+  }
+
+  .btn-sm {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-dep {
+    background: var(--accent-green);
+    color: #fff;
+  }
+
+  .btn-with {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid #374151;
+  }
+
+  .container {
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .history-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+
+  .hist-pill {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--bg-card);
+    border: 1px solid #252f44;
+  }
+
+  .hist-high { color: var(--accent-green); }
+  .hist-low { color: var(--accent-red); }
+
+  .game-screen {
+    position: relative;
+    background: radial-gradient(circle at center, #182236 0%, #0d121c 100%);
+    border-radius: 16px;
+    height: 260px;
+    border: 1px solid #252f44;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .multiplier-display {
+    position: relative;
+    z-index: 10;
+    font-size: 48px;
+    font-weight: 900;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+  }
+
+  .multiplier-display.crashed {
+    color: var(--accent-red);
+  }
+
+  .status-text {
+    position: relative;
+    z-index: 10;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-gold);
+    margin-top: 6px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 4px 12px;
+    border-radius: 12px;
+  }
+
+  .status-text.crashed {
+    color: var(--accent-red);
+  }
+
+  .controls-card {
+    background: var(--bg-card);
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid #252f44;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bet-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .input-group label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #2d3852;
+    background: var(--bg-input);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .quick-amounts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .quick-btn {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid #2d3852;
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: 0.2s;
+  }
+
+  .btn-bet {
+    background: var(--accent-green);
+    color: #fff;
+  }
+
+  .btn-cashout {
+    background: var(--accent-gold);
+    color: #000;
+  }
+
+  .btn-wait {
+    background: #374151;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .modal.active {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #2d3852;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #252f44;
+    padding-bottom: 10px;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .account-info {
+    background: var(--bg-input);
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    border-left: 4px solid var(--accent-gold);
+  }
+
+  .modal input, .modal select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #2d3852;
+    background: var(--bg-input);
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .req-item {
+    background: var(--bg-input);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+  }
+</style>
 </head>
 <body>
 
-  <!-- Login / Register Screen -->
-  <div id="authScreen" class="modal" style="display: flex;">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 style="color:#f59e0b;">RKD ROCKET - Login / Register</h3>
-      </div>
-      <div class="form-field">
-        <label>Mobile Number (JazzCash / EasyPaisa)</label>
-        <input type="text" id="authPhone" placeholder="03XXXXXXXXX" />
-      </div>
-      <div class="form-field">
-        <label>Full Name</label>
-        <input type="text" id="authName" placeholder="Apna Naam Likhein" />
-      </div>
-      <div class="form-field">
-        <label>Password</label>
-        <input type="password" id="authPass" placeholder="Password Likhein" />
-      </div>
-      <button class="btn btn-deposit" style="width:100%; padding:12px; font-size:15px;" onclick="handleAuth()">Login / Create Account</button>
-      <p style="font-size:12px; color:#9ca3af; margin-top:10px; text-align:center;">Naya number likhne par khud account ban jayega.</p>
-    </div>
+<header>
+  <div class="brand" onclick="openAdmin()">RKD <span>CRASH</span></div>
+  <div class="wallet-bar">
+    <div class="balance-box">Rs. <span id="balance">1000</span></div>
+    <button class="btn-sm btn-dep" onclick="openModal('depositModal')">+ Deposit</button>
+    <button class="btn-sm btn-with" onclick="openModal('withdrawModal')">Withdraw</button>
   </div>
+</header>
 
-  <!-- Main Header -->
-  <div class="header">
-    <div class="brand" id="logoTrigger" onclick="secretAdminTrigger()">🚀 RKD ROCKET</div>
-    <div class="wallet-box">
-      <div class="balance">Rs. <span id="userBalance">0</span></div>
-      <button class="btn btn-deposit" onclick="openModal('depositModal')">+ Deposit</button>
-      <button class="btn btn-withdraw" onclick="openModal('withdrawModal')">- Withdraw</button>
-      <button class="btn btn-logout" onclick="logout()">Exit</button>
-    </div>
-  </div>
+<div class="container">
+  <div class="history-bar" id="historyBar"></div>
 
-  <!-- Game Screen -->
-  <div class="game-container">
+  <div class="game-screen">
     <canvas id="gameCanvas"></canvas>
-    <div class="multiplier-display">
-      <div class="multiplier-text" id="multiplierText">1.00x</div>
-      <div class="status-text" id="statusText">WAITING FOR NEXT ROUND...</div>
-    </div>
+    <div class="multiplier-display" id="multiplier">1.00x</div>
+    <div class="status-text" id="statusText">PLACE YOUR BET (4s)...</div>
   </div>
 
-  <!-- Bet Controls -->
-  <div class="controls">
+  <div class="controls-card">
     <div class="bet-row">
       <div class="input-group">
         <label>Bet Amount (PKR)</label>
-        <input type="number" id="betAmount" value="100" min="10" />
+        <input type="number" id="betAmount" value="100" min="10">
       </div>
-      <div class="quick-bets">
-        <button class="q-btn" onclick="setBet(50)">50</button>
-        <button class="q-btn" onclick="setBet(100)">100</button>
-        <button class="q-btn" onclick="setBet(500)">500</button>
-        <button class="q-btn" onclick="setBet(1000)">1K</button>
+      <div class="input-group">
+        <label>Auto Cashout (x)</label>
+        <input type="number" id="autoCashout" value="2.00" step="0.1" min="1.1">
       </div>
     </div>
-    <button class="action-btn btn-bet" id="mainActionBtn" onclick="handleMainAction()">PLACE BET</button>
-  </div>
 
-  <!-- User Transaction History -->
-  <div class="history-box">
-    <h4>Meri Deposit & Withdraw History (<span id="userDisplay">Guest</span>)</h4>
-    <div class="tx-list" id="userTxList"></div>
-  </div>
-
-  <!-- Deposit Modal -->
-  <div id="depositModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 style="color:#10b981;">Deposit Funds (PKR)</h3>
-        <button class="close-btn" onclick="closeModal('depositModal')">&times;</button>
-      </div>
-      <div class="account-card">
-        <strong>Official Payment Account:</strong><br/>
-        Method: <span style="color:#f59e0b;">JazzCash / EasyPaisa</span><br/>
-        Account Title: <strong>Javaid Iqbal (RKD)</strong><br/>
-        Account Number: <strong>0300-0000000</strong><br/>
-        <small style="color:#9ca3af;">* Pehle is number par raqam bhejein phir neeche TID likhein.</small>
-      </div>
-      <div class="form-field">
-        <label>Payment Method</label>
-        <select id="depMethod">
-          <option value="JazzCash">JazzCash</option>
-          <option value="EasyPaisa">EasyPaisa</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label>Amount (PKR) - Min Rs. 100</label>
-        <input type="number" id="depAmount" placeholder="500" />
-      </div>
-      <div class="form-field">
-        <label>Transaction ID (TID)</label>
-        <input type="text" id="depTid" placeholder="11-digit TID likhein" />
-      </div>
-      <button class="btn btn-deposit" style="width:100%; padding:12px;" onclick="submitDeposit()">Submit Deposit Request</button>
+    <div class="quick-amounts">
+      <button class="quick-btn" onclick="setBet(50)">50</button>
+      <button class="quick-btn" onclick="setBet(100)">100</button>
+      <button class="quick-btn" onclick="setBet(500)">500</button>
+      <button class="quick-btn" onclick="setBet(1000)">1000</button>
     </div>
-  </div>
 
-  <!-- Withdraw Modal -->
-  <div id="withdrawModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 style="color:#ef4444;">Withdraw Money (PKR)</h3>
-        <button class="close-btn" onclick="closeModal('withdrawModal')">&times;</button>
-      </div>
-      <div class="form-field">
-        <label>Select Wallet</label>
-        <select id="withMethod">
-          <option value="JazzCash">JazzCash</option>
-          <option value="EasyPaisa">EasyPaisa</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label>Account Holder Name</label>
-        <input type="text" id="withName" placeholder="Account Title Likhein" />
-      </div>
-      <div class="form-field">
-        <label>Account Number</label>
-        <input type="text" id="withNumber" placeholder="03XXXXXXXXX" />
-      </div>
-      <div class="form-field">
-        <label>Withdraw Amount (Min Rs. 200)</label>
-        <input type="number" id="withAmount" placeholder="500" />
-      </div>
-      <button class="btn btn-withdraw" style="width:100%; padding:12px;" onclick="submitWithdraw()">Confirm Withdraw</button>
+    <button class="action-btn btn-bet" id="actionBtn" onclick="handleAction()">PLACE BET</button>
+  </div>
+</div>
+
+<!-- Deposit Modal -->
+<div class="modal" id="depositModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Deposit Funds</h3>
+      <button class="close-btn" onclick="closeModal('depositModal')">&times;</button>
     </div>
+    <div class="account-info">
+      <strong>JazzCash / EasyPaisa Account:</strong><br>
+      Number: <span style="color:var(--accent-gold);font-weight:bold;">0300-0000000</span><br>
+      Title: <strong>Javaid Iqbal (RKD)</strong>
+    </div>
+    <input type="number" id="depAmount" placeholder="Amount (Min Rs. 100)">
+    <input type="text" id="depTid" placeholder="Enter 11-digit Transaction ID (TID)">
+    <button class="btn-sm btn-dep" style="padding:12px;" onclick="submitDeposit()">Submit Deposit Request</button>
   </div>
+</div>
 
-  <!-- Admin Panel Modal -->
-  <div id="adminModal" class="modal">
-    <div class="modal-content" style="max-width:500px;">
-      <div class="modal-header">
-        <h3 style="color:#f59e0b;">👑 RKD Owner Control Panel</h3>
-        <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
-      </div>
-      <div class="form-field">
-        <label>Force Next Crash Multiplier (e.g., 1.20 or 5.00 - Khali chorein auto ke liye)</label>
-        <div style="display:flex; gap:8px;">
-          <input type="number" step="0.01" id="forceCrashInput" placeholder="e.g. 1.50" />
-          <button class="btn btn-deposit" onclick="setForcedCrash()">Set</button>
+<!-- Withdraw Modal -->
+<div class="modal" id="withdrawModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Withdraw Funds</h3>
+      <button class="close-btn" onclick="closeModal('withdrawModal')">&times;</button>
+    </div>
+    <select id="withMethod">
+      <option value="JazzCash">JazzCash</option>
+      <option value="EasyPaisa">EasyPaisa</option>
+    </select>
+    <input type="text" id="withAccount" placeholder="Your Account Number (03xx-xxxxxxx)">
+    <input type="text" id="withName" placeholder="Account Holder Name">
+    <input type="number" id="withAmount" placeholder="Withdraw Amount (Min Rs. 200)">
+    <button class="btn-sm btn-dep" style="padding:12px;" onclick="submitWithdraw()">Request Withdrawal</button>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>RKD Owner Panel</h3>
+      <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+    </div>
+    <label style="font-size:12px;color:#9ca3af;">Set Next Crash Point (0 = Random):</label>
+    <input type="number" id="nextCrashOverride" value="0" step="0.1">
+    <h4 style="margin-top:8px;">Pending Requests</h4>
+    <div id="adminRequests"></div>
+  </div>
+</div>
+
+<script>
+  let balance = parseFloat(localStorage.getItem('rkd_balance')) || 1000;
+  let requests = JSON.parse(localStorage.getItem('rkd_requests')) || [];
+  let historyList = [1.45, 3.20, 1.12, 5.80, 2.15];
+
+  let gameState = 'WAITING'; // WAITING, FLYING, CRASHED
+  let multiplier = 1.00;
+  let crashPoint = 1.50;
+  let betPlaced = false;
+  let currentBet = 0;
+  let cashedOut = false;
+  let flightProgress = 0;
+  let gameLoop;
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const multText = document.getElementById('multiplier');
+  const statusText = document.getElementById('statusText');
+  const btn = document.getElementById('actionBtn');
+
+  function updateUI() {
+    document.getElementById('balance').innerText = balance.toFixed(0);
+    localStorage.setItem('rkd_balance', balance);
+    const histBar = document.getElementById('historyBar');
+    histBar.innerHTML = historyList.map(h =>
+      `<span class="hist-pill ${h >= 2 ? 'hist-high' : 'hist-low'}">${h.toFixed(2)}x</span>`
+    ).join('');
+  }
+
+  function setBet(val) {
+    document.getElementById('betAmount').value = val;
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('active');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  function openAdmin() {
+    const pass = prompt('Enter Owner Password:');
+    if (pass === '1234') {
+      renderAdminRequests();
+      openModal('adminModal');
+    } else if (pass !== null) {
+      alert('Wrong Password!');
+    }
+  }
+
+  function submitDeposit() {
+    const amt = parseFloat(document.getElementById('depAmount').value);
+    const tid = document.getElementById('depTid').value.trim();
+    if (!amt || amt < 100 || !tid) {
+      alert('Please enter valid amount (Min 100) and TID.');
+      return;
+    }
+    requests.push({ id: Date.now(), type: 'DEPOSIT', amount: amt, info: 'TID: ' + tid, status: 'PENDING' });
+    localStorage.setItem('rkd_requests', JSON.stringify(requests));
+    alert('Deposit request submitted! Wait for approval.');
+    closeModal('depositModal');
+  }
+
+  function submitWithdraw() {
+    const method = document.getElementById('withMethod').value;
+    const acc = document.getElementById('withAccount').value.trim();
+    const name = document.getElementById('withName').value.trim();
+    const amt = parseFloat(document.getElementById('withAmount').value);
+    if (!acc || !name || !amt || amt < 200 || amt > balance) {
+      alert('Check account details or balance (Min Rs. 200).');
+      return;
+    }
+    balance -= amt;
+    updateUI();
+    requests.push({ id: Date.now(), type: 'WITHDRAW', amount: amt, info: `${method}: ${acc} (${name})`, status: 'PENDING' });
+    localStorage.setItem('rkd_requests', JSON.stringify(requests));
+    alert('Withdrawal request submitted!');
+    closeModal('withdrawModal');
+  }
+
+  function renderAdminRequests() {
+    const box = document.getElementById('adminRequests');
+    const pending = requests.filter(r => r.status === 'PENDING');
+    if (pending.length === 0) {
+      box.innerHTML = '<p style="font-size:12px;color:#9ca3af;">No pending requests.</p>';
+      return;
+    }
+    box.innerHTML = pending.map(r => `
+      <div class="req-item">
+        <div>
+          <strong>${r.type} - Rs. ${r.amount}</strong><br>
+          <span style="color:#9ca3af;">${r.info}</span>
         </div>
+        <button class="btn-sm btn-dep" onclick="approveReq(${r.id})">Approve</button>
       </div>
-      <h4 style="margin: 12px 0 8px; color:#10b981;">Pending & Recent Requests:</h4>
-      <div id="adminRequestsList"></div>
-    </div>
-  </div>
+    `).join('');
+  }
 
-  <script>
-    let users = JSON.parse(localStorage.getItem('rkd_users') || '{}');
-    let transactions = JSON.parse(localStorage.getItem('rkd_tx') || '[]');
-    let currentUser = localStorage.getItem('rkd_current_user') || null;
-    let forcedCrash = null;
-
-    function saveData() {
-      localStorage.setItem('rkd_users', JSON.stringify(users));
-      localStorage.setItem('rkd_tx', JSON.stringify(transactions));
-    }
-
-    function handleAuth() {
-      const phone = document.getElementById('authPhone').value.trim();
-      const name = document.getElementById('authName').value.trim() || 'Player';
-      const pass = document.getElementById('authPass').value.trim();
-
-      if (phone.length < 10 || !pass) {
-        alert('Sahi mobile number aur password darj karein!');
-        return;
-      }
-
-      if (users[phone]) {
-        if (users[phone].pass !== pass) {
-          alert('Galat password!');
-          return;
-        }
-      } else {
-        users[phone] = { name, pass, balance: 0 };
-        saveData();
-      }
-
-      currentUser = phone;
-      localStorage.setItem('rkd_current_user', phone);
-      document.getElementById('authScreen').style.display = 'none';
-      updateUI();
-    }
-
-    function logout() {
-      localStorage.removeItem('rkd_current_user');
-      location.reload();
-    }
-
-    window.onload = () => {
-      if (currentUser && users[currentUser]) {
-        document.getElementById('authScreen').style.display = 'none';
+  function approveReq(id) {
+    const req = requests.find(r => r.id === id);
+    if (req) {
+      req.status = 'APPROVED';
+      if (req.type === 'DEPOSIT') {
+        balance += req.amount;
         updateUI();
       }
-      startGameLoop();
-    };
-
-    function updateUI() {
-      if (!currentUser || !users[currentUser]) return;
-      document.getElementById('userBalance').innerText = Math.floor(users[currentUser].balance);
-      document.getElementById('userDisplay').innerText = `${users[currentUser].name} (${currentUser})`;
-      renderUserTx();
+      localStorage.setItem('rkd_requests', JSON.stringify(requests));
+      renderAdminRequests();
     }
+  }
 
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-    function setBet(val) { document.getElementById('betAmount').value = val; }
-
-    function submitDeposit() {
-      const method = document.getElementById('depMethod').value;
-      const amount = parseFloat(document.getElementById('depAmount').value);
-      const tid = document.getElementById('depTid').value.trim();
-
-      if (!amount || amount < 100 || !tid) {
-        alert('Kam az kam Rs. 100 aur sahi TID likhein.');
+  function handleAction() {
+    if (gameState === 'WAITING' && !betPlaced) {
+      const amt = parseFloat(document.getElementById('betAmount').value);
+      if (!amt || amt < 10 || amt > balance) {
+        alert('Invalid bet amount or insufficient balance!');
         return;
       }
-
-      transactions.unshift({
-        id: Date.now(),
-        phone: currentUser,
-        name: users[currentUser].name,
-        type: 'DEPOSIT',
-        method,
-        amount,
-        details: `TID: ${tid}`,
-        status: 'PENDING'
-      });
-      saveData();
-      closeModal('depositModal');
-      document.getElementById('depAmount').value = '';
-      document.getElementById('depTid').value = '';
-      updateUI();
-      alert('Deposit request bhej di gayi hai! Admin approve karte hi balance add ho jayega.');
-    }
-
-    function submitWithdraw() {
-      const method = document.getElementById('withMethod').value;
-      const accName = document.getElementById('withName').value.trim();
-      const accNum = document.getElementById('withNumber').value.trim();
-      const amount = parseFloat(document.getElementById('withAmount').value);
-
-      if (!accName || accNum.length < 10 || !amount || amount < 200) {
-        alert('Kam az kam Rs. 200 aur mukammal account details likhein.');
-        return;
-      }
-
-      if (users[currentUser].balance < amount) {
-        alert('Aapke wallet mein itna balance maujood nahi hai!');
-        return;
-      }
-
-      users[currentUser].balance -= amount;
-      transactions.unshift({
-        id: Date.now(),
-        phone: currentUser,
-        name: users[currentUser].name,
-        type: 'WITHDRAW',
-        method,
-        amount,
-        details: `${accName} - ${accNum}`,
-        status: 'PENDING'
-      });
-      saveData();
-      closeModal('withdrawModal');
-      document.getElementById('withAmount').value = '';
-      updateUI();
-      alert('Withdraw request submit ho gayi hai! Jald aapke account mein raqam bhej di jayegi.');
-    }
-
-    function renderUserTx() {
-      const list = document.getElementById('userTxList');
-      const myTx = transactions.filter(t => t.phone === currentUser);
-      if (myTx.length === 0) {
-        list.innerHTML = '<div style="color:#6b7280;">Abhi koi deposit ya withdraw history nahi hai.</div>';
-        return;
-      }
-      list.innerHTML = myTx.map(t => `
-        <div class="tx-item" style="border-left-color: ${t.type === 'DEPOSIT' ? '#10b981' : '#ef4444'}">
-          <div>
-            <strong>${t.type} (${t.method})</strong> - Rs. ${t.amount}<br/>
-            <small style="color:#9ca3af;">${t.details}</small>
-          </div>
-          <span style="font-weight:bold; color:${t.status === 'APPROVED' ? '#10b981' : t.status === 'REJECTED' ? '#ef4444' : '#f59e0b'}">${t.status}</span>
-        </div>
-      `).join('');
-    }
-
-    let logoClicks = 0;
-    function secretAdminTrigger() {
-      logoClicks++;
-      if (logoClicks >= 5) {
-        logoClicks = 0;
-        const pass = prompt('Owner Admin Password Darj Karein:');
-        if (pass === '1234') {
-          renderAdminPanel();
-          openModal('adminModal');
-        }
-      }
-    }
-
-    function setForcedCrash() {
-      const val = parseFloat(document.getElementById('forceCrashInput').value);
-      if (val && val >= 1.01) {
-        forcedCrash = val;
-        alert(`Agla round ${forcedCrash}x par crash hoga!`);
-      }
-    }
-
-    function renderAdminPanel() {
-      const container = document.getElementById('adminRequestsList');
-      if (transactions.length === 0) {
-        container.innerHTML = '<p style="color:#9ca3af;">Koi request nahi hai.</p>';
-        return;
-      }
-      container.innerHTML = transactions.map(t => `
-        <div class="admin-card">
-          <strong>${t.type}</strong> | User: ${t.name} (${t.phone})<br/>
-          Amount: <span style="color:#f59e0b; font-weight:bold;">Rs. ${t.amount}</span> (${t.method})<br/>
-          Details: ${t.details} | Status: <strong>${t.status}</strong>
-          ${t.status === 'PENDING' ? `
-            <div class="admin-actions">
-              <button class="btn btn-deposit" onclick="processTx(${t.id}, 'APPROVED')">Approve</button>
-              <button class="btn btn-withdraw" onclick="processTx(${t.id}, 'REJECTED')">Reject</button>
-            </div>
-          ` : ''}
-        </div>
-      `).join('');
-    }
-
-    function processTx(id, action) {
-      const tx = transactions.find(t => t.id === id);
-      if (!tx || tx.status !== 'PENDING') return;
-      tx.status = action;
-
-      if (tx.type === 'DEPOSIT' && action === 'APPROVED') {
-        if (users[tx.phone]) users[tx.phone].balance += tx.amount;
-      } else if (tx.type === 'WITHDRAW' && action === 'REJECTED') {
-        if (users[tx.phone]) users[tx.phone].balance += tx.amount;
-      }
-
-      saveData();
-      renderAdminPanel();
-      updateUI();
-    }
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    let gameState = 'WAITING';
-    let multiplier = 1.00;
-    let crashPoint = 2.00;
-    let betPlaced = false;
-    let cashedOut = false;
-    let currentBet = 0;
-
-    function handleMainAction() {
-      if (!currentUser) return;
-      const btn = document.getElementById('mainActionBtn');
-
-      if (gameState === 'WAITING' && !betPlaced) {
-        const amt = parseFloat(document.getElementById('betAmount').value);
-        if (!amt || amt < 10) { alert('Kam az kam Rs. 10 ki bet lagayein!'); return; }
-        if (users[currentUser].balance < amt) { alert('Balance kam hai! Pehle Deposit karein.'); return; }
-
-        users[currentUser].balance -= amt;
-        saveData();
-        updateUI();
-        currentBet = amt;
-        betPlaced = true;
-        btn.innerText = 'BET PLACED (WAIT...)';
-        btn.disabled = true;
-      } else if (gameState === 'FLYING' && betPlaced && !cashedOut) {
-        cashedOut = true;
-        const winAmount = Math.floor(currentBet * multiplier);
-        users[currentUser].balance += winAmount;
-        saveData();
-        updateUI();
-        btn.innerText = `WON Rs. ${winAmount}!`;
-        btn.disabled = true;
-      }
-    }
-
-    function startGameLoop() {
-      setInterval(() => {
-        if (gameState === 'WAITING') {
-          startRound();
-        }
-      }, 4500);
-      drawGrid();
-    }
-
-    function startRound() {
-      gameState = 'FLYING';
-      multiplier = 1.00;
+      balance -= amt;
+      currentBet = amt;
+      betPlaced = true;
       cashedOut = false;
+      updateUI();
+      btn.className = 'action-btn btn-wait';
+      btn.innerText = 'BET PLACED (WAITING...)';
+    } else if (gameState === 'FLYING' && betPlaced && !cashedOut) {
+      cashOut();
+    }
+  }
 
-      if (forcedCrash) {
-        crashPoint = forcedCrash;
-        forcedCrash = null;
-      } else {
-        const r = Math.random();
-        crashPoint = r < 0.25 ? (1.01 + Math.random() * 0.4) : (1.2 + Math.random() * 4.5);
-        crashPoint = parseFloat(crashPoint.toFixed(2));
+  function cashOut() {
+    cashedOut = true;
+    const winAmount = currentBet * multiplier;
+    balance += winAmount;
+    updateUI();
+    btn.className = 'action-btn btn-wait';
+    btn.innerText = `WON Rs. ${winAmount.toFixed(0)}!`;
+    statusText.innerText = `CASHED OUT AT ${multiplier.toFixed(2)}x`;
+  }
+
+  function generateCrashPoint() {
+    const override = parseFloat(document.getElementById('nextCrashOverride').value);
+    if (override && override >= 1.05) {
+      document.getElementById('nextCrashOverride').value = 0;
+      return override;
+    }
+    const r = Math.random();
+    if (r < 0.15) return 1.00 + Math.random() * 0.25;
+    if (r < 0.75) return 1.25 + Math.random() * 1.8;
+    return 3.0 + Math.random() * 7.0;
+  }
+
+  function startRound() {
+    gameState = 'FLYING';
+    multiplier = 1.00;
+    flightProgress = 0;
+    crashPoint = generateCrashPoint();
+    statusText.innerText = 'FLYING...';
+    statusText.className = 'status-text';
+
+    if (betPlaced) {
+      btn.className = 'action-btn btn-cashout';
+      btn.innerText = 'CASH OUT';
+    } else {
+      btn.className = 'action-btn btn-wait';
+      btn.innerText = 'ROUND IN PROGRESS';
+    }
+
+    const autoVal = parseFloat(document.getElementById('autoCashout').value);
+
+    gameLoop = setInterval(() => {
+      multiplier += 0.01 + (multiplier * 0.008);
+      flightProgress += 1.5;
+      multText.innerText = multiplier.toFixed(2) + 'x';
+
+      if (betPlaced && !cashedOut) {
+        btn.innerText = `CASH OUT (Rs. ${(currentBet * multiplier).toFixed(0)})`;
+        if (autoVal && multiplier >= autoVal) {
+          cashOut();
+        }
       }
 
-      const multText = document.getElementById('multiplierText');
-      const statusText = document.getElementById('statusText');
-      const btn = document.getElementById('mainActionBtn');
+      drawRocket(flightProgress);
 
+      if (multiplier >= crashPoint) {
+        crashRound();
+      }
+    }, 60);
+  }
+
+  function crashRound() {
+    clearInterval(gameLoop);
+    gameState = 'CRASHED';
+    historyList.unshift(crashPoint);
+    if (historyList.length > 8) historyList.pop();
+    updateUI();
+
+    multText.innerText = crashPoint.toFixed(2) + 'x';
+    multText.classList.add('crashed');
+    statusText.innerText = 'CRASHED!';
+    statusText.className = 'status-text crashed';
+
+    betPlaced = false;
+    currentBet = 0;
+
+    drawRocket(flightProgress);
+
+    setTimeout(() => {
+      gameState = 'WAITING';
       multText.classList.remove('crashed');
-      statusText.innerText = 'ROCKET FLYING...';
-      statusText.className = 'status-text flying';
-
-      if (betPlaced) {
-        btn.disabled = false;
-        btn.className = 'action-btn btn-cashout';
-      } else {
-        btn.disabled = true;
-        btn.innerText = 'ROUND IN PROGRESS';
-      }
-
-      let progress = 0;
-      const flyInterval = setInterval(() => {
-        multiplier += 0.02 + (multiplier * 0.008);
-        progress += 2;
-        multText.innerText = multiplier.toFixed(2) + 'x';
-
-        if (betPlaced && !cashedOut) {
-          btn.innerText = `CASH OUT Rs. ${Math.floor(currentBet * multiplier)}`;
-        }
-
-        drawRocket(progress);
-
-        if (multiplier >= crashPoint) {
-          clearInterval(flyInterval);
-          endRound();
-        }
-      }, 60);
-    }
-
-    function endRound() {
-      gameState = 'CRASHED';
-      const multText = document.getElementById('multiplierText');
-      const statusText = document.getElementById('statusText');
-      const btn = document.getElementById('mainActionBtn');
-
-      multText.innerText = crashPoint.toFixed(2) + 'x';
-      multText.classList.add('crashed');
-      statusText.innerText = 'CRASHED!';
-      statusText.className = 'status-text crashed';
-
-      betPlaced = false;
-      currentBet = 0;
-
-      setTimeout(() => {
-        gameState = 'WAITING';
-        multText.classList.remove('crashed');
-        multText.innerText = '1.00x';
-        statusText.innerText = 'PLACE YOUR BET (4s)...';
-        statusText.className = 'status-text';
-        btn.className = 'action-btn btn-bet';
-        btn.innerText = 'PLACE BET';
-        btn.disabled = false;
-        drawGrid();
-      }, 2500);
-    }
-
-    function drawGrid() {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = '#182032';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-    }
-
-    function drawRocket(progress) {
+      multText.innerText = '1.00x';
+      statusText.innerText = 'PLACE YOUR BET (4s)...';
+      statusText.className = 'status-text';
+      btn.className = 'action-btn btn-bet';
+      btn.innerText = 'PLACE BET';
+      btn.disabled = false;
       drawGrid();
-      const w = canvas.width;
-      const h = canvas.height;
-      const endX = Math.min(w - 60, 40 + progress * 2.2);
-      const endY = Math.max(50, h - 40 - Math.pow(progress, 1.35));
+      setTimeout(startRound, 4000);
+    }, 2500);
+  }
 
+  function drawGrid() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#182032';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
       ctx.beginPath();
-      ctx.moveTo(40, h - 40);
-      ctx.quadraticCurveTo(endX * 0.5, h - 40, endX, endY);
-      ctx.strokeStyle = gameState === 'CRASHED' ? '#ef4444' : '#f59e0b';
-      ctx.lineWidth = 4;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
       ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+  }
 
-      ctx.font = '26px Arial';
-      ctx.fillText(gameState === 'CRASHED' ? '💥' : '🚀', endX -
+  function drawRocket(progress) {
+    drawGrid();
+    const w = canvas.width;
+    const h = canvas.height;
+    const endX = Math.min(w - 60, 40 + progress * 2.2);
+    const endY = Math.max(50, h - 40 - Math.pow(progress, 1.35));
+
+    ctx.beginPath();
+    ctx.moveTo(40, h - 40);
+    ctx.quadraticCurveTo(endX * 0.5, h - 40, endX, endY);
+    ctx.strokeStyle = gameState === 'CRASHED' ? '#ef4444' : '#f59e0b';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.font = '26px Arial';
+    ctx.fillText(gameState === 'CRASHED' ? '💥' : '🚀', endX - 12, endY + 8);
+  }
+
+  updateUI();
+  drawGrid();
+  setTimeout(startRound, 4000);
+</script>
+</body>
+</html>
