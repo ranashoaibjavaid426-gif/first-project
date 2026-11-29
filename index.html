@@ -1,159 +1,74 @@
 
-<!-- ==================== 1. DEPOSIT MODAL (USER SIDE) ==================== -->
-<div id="depositModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999; justify-content:center; align-items:center; padding:15px;">
-  <div style="background:#161b22; color:#fff; border:1px solid #30363d; border-radius:12px; max-width:380px; width:100%; padding:20px; font-family:sans-serif;">
-    <h3 style="margin-top:0; color:#58a6ff;">Manual Deposit (JazzCash / Easypaisa)</h3>
-    
-    <!-- Admin Account Details Box -->
-    <div style="background:#0d1117; border:1px dashed #3fb950; padding:12px; border-radius:8px; margin-bottom:15px; font-size:14px; line-height:1.6;">
-      <div style="color:#3fb950; font-weight:bold; margin-bottom:4px;">Step 1: Neeche diye gaye account par paise bhejein</div>
-      <div><strong>Method:</strong> JazzCash / Easypaisa</div>
-      <div><strong>Account Number:</strong> <span id="adminAccNum" style="color:#ffd700; font-weight:bold;">0300-1234567</span></div>
-      <div><strong>Account Title:</strong> RANA SHOAIB</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RKD Game & Control Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0f172a;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        h1 { color: #38bdf8; font-size: 22px; }
+        .game-box {
+            background: #0f172a;
+            border: 2px dashed #38bdf8;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background: #16a34a; }
+        .score { font-size: 20px; margin: 10px 0; color: #facc15; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>RKD Gaming & Control Panel</h1>
+        
+        <div class="game-box">
+            <p>Apni Game yahan khelein!</p>
+            <div class="score">Score: <span id="scoreVal">0</span></div>
+            <button onclick="increaseScore()">Click to Play / Tap</button>
+        </div>
+
+        <div style="background: #334155; padding: 15px; border-radius: 8px; text-align: left;">
+            <h3 style="margin-top:0; color:#38bdf8;">Pending Deposits</h3>
+            <p id="depositStatus" style="color: #94a3b8; font-size: 14px;">No pending requests</p>
+        </div>
     </div>
 
-    <!-- User Verification Inputs -->
-    <div style="color:#8b949e; font-size:13px; margin-bottom:8px;">Step 2: Payment bhejne ke baad details darj karein</div>
-    
-    <select id="payMethod" style="width:100%; padding:10px; margin-bottom:10px; border-radius:6px; background:#0d1117; color:#fff; border:1px solid #30363d;">
-      <option value="JazzCash">JazzCash</option>
-      <option value="Easypaisa">Easypaisa</option>
-    </select>
+    <script>
+        let score = 0;
+        function increaseScore() {
+            score += 1;
+            document.getElementById('scoreVal').innerText = score;
+        }
+    </script>
 
-    <input type="number" id="depAmount" placeholder="Amount (e.g. 500)" style="width:100%; box-sizing:border-box; padding:10px; margin-bottom:10px; border-radius:6px; background:#0d1117; color:#fff; border:1px solid #30363d;" />
-
-    <input type="text" id="senderNumber" placeholder="Aap ka Account Number (03xx-xxxxxxx)" style="width:100%; box-sizing:border-box; padding:10px; margin-bottom:10px; border-radius:6px; background:#0d1117; color:#fff; border:1px solid #30363d;" />
-
-    <input type="text" id="trxId" placeholder="Transaction ID / TID (11 ya 12 digits)" style="width:100%; box-sizing:border-box; padding:10px; margin-bottom:15px; border-radius:6px; background:#0d1117; color:#fff; border:1px solid #30363d;" />
-
-    <div style="display:flex; gap:10px;">
-      <button onclick="submitManualDeposit()" style="flex:1; background:#238636; color:#fff; border:none; padding:12px; border-radius:6px; font-weight:bold; cursor:pointer;">Submit Request</button>
-      <button onclick="document.getElementById('depositModal').style.display='none'" style="background:#da3633; color:#fff; border:none; padding:12px 15px; border-radius:6px; cursor:pointer;">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== 2. RKD OWNER CONTROL PANEL ==================== -->
-<div style="background:#161b22; color:#fff; border:1px solid #30363d; border-radius:12px; padding:16px; margin-top:20px; font-family:sans-serif;">
-  <h3 style="margin-top:0; color:#f0883e;">RKD Owner Control Panel - Pending Deposits</h3>
-  <div id="pendingRequestsList" style="font-size:14px; color:#8b949e;">No pending requests</div>
-</div>
-
-<!-- ==================== 3. JAVASCRIPT LOGIC ==================== -->
-<script>
-  // User ka current balance
-  let userBalance = parseFloat(localStorage.getItem('rkd_balance')) || 0;
-  // Pending requests list
-  let depositRequests = JSON.parse(localStorage.getItem('rkd_deposits')) || [];
-
-  function updateUI() {
-    // Agar aap ki screen par balance dikhane wale element ki ID 'balanceDisplay' hai to update karein
-    const balEl = document.getElementById('balanceDisplay');
-    if (balEl) balEl.innerText = 'Rs. ' + userBalance;
-    renderAdminRequests();
-  }
-
-  // Deposit Submit Function (Balance direct nahi barhega, pehle Admin ko jayega)
-  function submitManualDeposit() {
-    const method = document.getElementById('payMethod').value;
-    const amount = parseFloat(document.getElementById('depAmount').value);
-    const sender = document.getElementById('senderNumber').value.trim();
-    const tid = document.getElementById('trxId').value.trim();
-
-    if (!amount || amount < 100) {
-      alert("Kam az kam Rs. 100 deposit darj karein.");
-      return;
-    }
-    if (sender.length < 11) {
-      alert("Apna sahi 11-hindso wala mobile number likhein.");
-      return;
-    }
-    if (tid.length < 8) {
-      alert("Sahi Transaction ID (TID) darj karein.");
-      return;
-    }
-
-    // Duplicate TID check (taake ek hi TID dobara use na ho)
-    const alreadyUsed = depositRequests.some(req => req.tid === tid);
-    if (alreadyUsed) {
-      alert("Ye Transaction ID (TID) pehle hi submit ho chuki hai!");
-      return;
-    }
-
-    const newRequest = {
-      id: Date.now(),
-      method: method,
-      amount: amount,
-      sender: sender,
-      tid: tid,
-      status: 'pending',
-      time: new Date().toLocaleTimeString()
-    };
-
-    depositRequests.push(newRequest);
-    localStorage.setItem('rkd_deposits', JSON.stringify(depositRequests));
-
-    alert("Request bhej di gayi hai! TID verify hone ke baad balance add ho jayega.");
-    document.getElementById('depositModal').style.display = 'none';
-    
-    // Inputs clear karein
-    document.getElementById('depAmount').value = '';
-    document.getElementById('senderNumber').value = '';
-    document.getElementById('trxId').value = '';
-
-    renderAdminRequests();
-  }
-
-  // Owner Panel mein requests dikhana
-  function renderAdminRequests() {
-    const container = document.getElementById('pendingRequestsList');
-    const pending = depositRequests.filter(r => r.status === 'pending');
-
-    if (pending.length === 0) {
-      container.innerHTML = "No pending requests";
-      return;
-    }
-
-    container.innerHTML = pending.map(req => `
-      <div style="background:#0d1117; border:1px solid #30363d; padding:12px; border-radius:8px; margin-bottom:10px; color:#fff;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <strong style="color:#58a6ff;">${req.method} - Rs. ${req.amount}</strong>
-          <span style="font-size:12px; color:#8b949e;">${req.time}</span>
-        </div>
-        <div style="font-size:13px; margin-bottom:4px;">Sender: <strong>${req.sender}</strong></div>
-        <div style="font-size:13px; margin-bottom:10px;">TID: <span style="color:#ffd700; font-weight:bold;">${req.tid}</span></div>
-        <div style="display:flex; gap:8px;">
-          <button onclick="approveDeposit(${req.id})" style="flex:1; background:#238636; color:#fff; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Approve</button>
-          <button onclick="rejectDeposit(${req.id})" style="flex:1; background:#da3633; color:#fff; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Reject</button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  // Admin Jab Mobile SMS Check Karke Approve Karega
-  function approveDeposit(id) {
-    const reqIndex = depositRequests.findIndex(r => r.id === id);
-    if (reqIndex > -1) {
-      depositRequests[reqIndex].status = 'approved';
-      userBalance += depositRequests[reqIndex].amount;
-      
-      localStorage.setItem('rkd_deposits', JSON.stringify(depositRequests));
-      localStorage.setItem('rkd_balance', userBalance);
-      updateUI();
-      alert("Deposit Approve ho gaya! Balance add kar diya gaya hai.");
-    }
-  }
-
-  // Fake TID Hone Par Reject Karna
-  function rejectDeposit(id) {
-    const reqIndex = depositRequests.findIndex(r => r.id === id);
-    if (reqIndex > -1) {
-      depositRequests[reqIndex].status = 'rejected';
-      localStorage.setItem('rkd_deposits', JSON.stringify(depositRequests));
-      updateUI();
-      alert("Request Reject kar di gayi.");
-    }
-  }
-
-  updateUI();
-</script>
+</body>
+</html>
