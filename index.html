@@ -213,7 +213,6 @@
   </div>
 
   <script>
-    // Storage Helpers
     let users = JSON.parse(localStorage.getItem('rkd_users') || '{}');
     let transactions = JSON.parse(localStorage.getItem('rkd_tx') || '[]');
     let currentUser = localStorage.getItem('rkd_current_user') || null;
@@ -224,7 +223,6 @@
       localStorage.setItem('rkd_tx', JSON.stringify(transactions));
     }
 
-    // Auth System
     function handleAuth() {
       const phone = document.getElementById('authPhone').value.trim();
       const name = document.getElementById('authName').value.trim() || 'Player';
@@ -271,12 +269,10 @@
       renderUserTx();
     }
 
-    // Modals
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
     function setBet(val) { document.getElementById('betAmount').value = val; }
 
-    // Deposit Logic
     function submitDeposit() {
       const method = document.getElementById('depMethod').value;
       const amount = parseFloat(document.getElementById('depAmount').value);
@@ -305,7 +301,6 @@
       alert('Deposit request bhej di gayi hai! Admin approve karte hi balance add ho jayega.');
     }
 
-    // Withdraw Logic
     function submitWithdraw() {
       const method = document.getElementById('withMethod').value;
       const accName = document.getElementById('withName').value.trim();
@@ -358,7 +353,6 @@
       `).join('');
     }
 
-    // Secret Admin Panel (Click Logo 5 Times)
     let logoClicks = 0;
     function secretAdminTrigger() {
       logoClicks++;
@@ -409,7 +403,7 @@
       if (tx.type === 'DEPOSIT' && action === 'APPROVED') {
         if (users[tx.phone]) users[tx.phone].balance += tx.amount;
       } else if (tx.type === 'WITHDRAW' && action === 'REJECTED') {
-        if (users[tx.phone]) users[tx.phone].balance += tx.amount; // Refund if rejected
+        if (users[tx.phone]) users[tx.phone].balance += tx.amount;
       }
 
       saveData();
@@ -417,10 +411,9 @@
       updateUI();
     }
 
-    // Rocket Crash Game Engine
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-    let gameState = 'WAITING'; // WAITING, FLYING, CRASHED
+    let gameState = 'WAITING';
     let multiplier = 1.00;
     let crashPoint = 2.00;
     let betPlaced = false;
@@ -472,7 +465,6 @@
         crashPoint = forcedCrash;
         forcedCrash = null;
       } else {
-        // House edge algorithm
         const r = Math.random();
         crashPoint = r < 0.25 ? (1.01 + Math.random() * 0.4) : (1.2 + Math.random() * 4.5);
         crashPoint = parseFloat(crashPoint.toFixed(2));
@@ -569,8 +561,4 @@
       ctx.stroke();
 
       ctx.font = '26px Arial';
-      ctx.fillText(gameState === 'CRASHED' ? '💥' : '🚀', endX - 12, endY + 8);
-    }
-  </script>
-</body>
-</html>
+      ctx.fillText(gameState === 'CRASHED' ? '💥' : '🚀', endX -
