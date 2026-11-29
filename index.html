@@ -386,4 +386,26 @@
     updateUI();
 </script>
 </body>
-</html>
+</html>// Manual Balance Adjust by Admin
+    function manualAdjust(isAdd) {
+        let amt = parseFloat(document.getElementById('adminAmount').value);
+        if (isNaN(amt) || amt <= 0) {
+            alert("Baraye meharbani sahi amount likhein!");
+            return;
+        }
+
+        if (isAdd) {
+            balance += amt;
+            alert(`Kamyaabi se ${amt} PKR add kar diye gaye hain!`);
+        } else {
+            if (amt > balance) {
+                alert("Balance is se kam hai, itna minus nahi ho sakta!");
+                return;
+            }
+            balance -= amt;
+            alert(`Kamyaabi se ${amt} PKR minus kar diye gaye hain!`);
+        }
+
+        document.getElementById('adminAmount').value = '';
+        updateUI();
+    }
