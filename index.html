@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RKD Birds Crash - Live Multiplayer with Sound</title>
+    <title>RKD Birds Crash - Live Multiplayer</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #0f172a; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 10px; }
@@ -14,9 +15,8 @@
         .header-right { display: flex; align-items: center; gap: 10px; }
         .balance-box { background: #0f172a; padding: 6px 12px; border-radius: 8px; font-weight: bold; color: #4ade80; border: 1px solid #334155; font-size: 0.9rem; }
         .sound-btn { background: #334155; border: none; color: #fff; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 1rem; }
-        .sound-btn:hover { background: #475569; }
-
-        /* Game Canvas / Screen */
+        
+        /* Game Screen */
         .game-screen { background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); height: 260px; border-radius: 16px; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 2px solid #334155; overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
         .multiplier { font-size: 3.2rem; font-weight: 900; color: #f8fafc; text-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
         .status-text { font-size: 1rem; color: #94a3b8; margin-top: 5px; text-transform: uppercase; letter-spacing: 2px; }
@@ -49,7 +49,7 @@
         <header>
             <h1>RKD BIRDS CRASH</h1>
             <div class="header-right">
-                <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 Sound: ON</button>
+                <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 ON</button>
                 <div class="balance-box">PKR <span id="userBalance">1000</span></div>
             </div>
         </header>
@@ -63,7 +63,7 @@
         <div class="controls">
             <div class="input-group">
                 <label>Your Name:</label>
-                <input type="text" id="playerName" value="Rana Player" maxlength="12">
+                <input type="text" id="playerName" value="Rana Shoaib" maxlength="12">
             </div>
             <div class="input-group">
                 <label>Bet Amount (PKR):</label>
@@ -75,7 +75,7 @@
         <div class="live-players">
             <h3>Live Online Players</h3>
             <div id="playersList">
-                <div class="player-row"><span>Connecting to room...</span></div>
+                <div class="player-row"><span>Connecting room...</span></div>
             </div>
         </div>
     </div>
@@ -86,7 +86,7 @@
         import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "YOUR_FIREBASE_API_KEY",
+            apiKey: "YOUR_API_KEY",
             authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
             databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
             projectId: "YOUR_PROJECT_ID",
@@ -105,9 +105,7 @@
         let myPlayerId = 'player_' + Math.floor(Math.random() * 100000);
         let soundEnabled = true;
 
-        // Web Audio API for Sound Effects (Bina kisi external file ke background music aur tones)
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
         function playTone(freq, type, duration) {
             if (!soundEnabled) return;
             try {
@@ -127,7 +125,7 @@
 
         window.toggleSound = function() {
             soundEnabled = !soundEnabled;
-            document.getElementById("soundToggleBtn").innerText = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+            document.getElementById("soundToggleBtn").innerText = soundEnabled ? "🔊 ON" : "🔇 OFF";
         }
 
         const multiplierDisplay = document.getElementById("multiplierDisplay");
@@ -139,10 +137,8 @@
         const bird = document.getElementById("bird");
         const playersList = document.getElementById("playersList");
 
-        // Listen to Game State from Firebase
         let lastState = '';
-        const gameRef = ref(db, 'gameState');
-        onValue(gameRef, (snapshot) => {
+        onValue(ref(db, 'gameState'), (snapshot) => {
             const data = snapshot.val();
             if (!data) return;
 
@@ -152,21 +148,16 @@
             multiplierDisplay.innerText = mult.toFixed(2) + 'x';
 
             if (state !== lastState) {
-                if (state === 'running') {
-                    playTone(440, 'sine', 0.3); // Fly start sound
-                } else if (state === 'crashed') {
-                    playTone(150, 'sawtooth', 0.5); // Crash sound
-                }
+                if (state === 'running') playTone(440, 'sine', 0.3);
+                else if (state === 'crashed') playTone(150, 'sawtooth', 0.5);
                 lastState = state;
             }
 
             if (state === 'waiting') {
-                statusDisplay.innerText = "Next Round Starting Soon...";
+                statusDisplay.innerText = "Next Round Starting...";
                 statusDisplay.style.color = "#38bdf8";
                 bird.style.transform = `translate(0px, 0px)`;
-                if (!hasCashedOut && hasPlacedBet) {
-                    hasCashedOut = false;
-                }
+                if (!hasCashedOut && hasPlacedBet) hasCashedOut = false;
                 if (!hasPlacedBet) {
                     actionBtn.innerText = "Place Bet";
                     actionBtn.className = "btn btn-bet";
@@ -198,16 +189,14 @@
             }
         });
 
-        // Listen to Live Active Players
-        const playersRef = ref(db, 'activePlayers');
-        onValue(playersRef, (snapshot) => {
+        onValue(ref(db, 'activePlayers'), (snapshot) => {
             const data = snapshot.val();
             playersList.innerHTML = "";
             if (!data) {
                 playersList.innerHTML = `<div class="player-row"><span>No players online</span></div>`;
                 return;
             }
-            Object.values(data).values ? Object.values(data).forEach(p => {
+            Object.values(data).forEach(p => {
                 playersList.innerHTML += `
                     <div class="player-row">
                         <span class="player-name">${p.name}</span>
@@ -215,16 +204,14 @@
                         <span class="player-status">${p.status}</span>
                     </div>
                 `;
-            }) : null;
+            });
         });
 
-        // Actions
         window.placeBet = function() {
             let amount = parseInt(betInput.value);
             let name = nameInput.value || "Rana";
 
             if (hasPlacedBet) {
-                // Cash Out!
                 let currentMult = parseFloat(multiplierDisplay.innerText);
                 let winnings = Math.floor(currentBet * currentMult);
                 balance += winnings;
@@ -232,22 +219,18 @@
                 hasCashedOut = true;
                 hasPlacedBet = false;
                 
-                playTone(880, 'triangle', 0.4); // Win sound
+                playTone(880, 'triangle', 0.4);
                 
                 actionBtn.innerText = `Won PKR ${winnings}!`;
                 actionBtn.className = "btn btn-bet";
                 actionBtn.disabled = true;
 
-                set(ref(db, `activePlayers/${myPlayerId}`), {
-                    name: name,
-                    bet: currentBet,
-                    status: `Won ${winnings}`
-                });
+                set(ref(db, `activePlayers/${myPlayerId}`), { name, bet: currentBet, status: `Won ${winnings}` });
                 return;
             }
 
             if (amount > balance || amount <= 0) {
-                alert("Not enough balance!");
+                alert("Balance kam hai!");
                 return;
             }
 
@@ -257,16 +240,11 @@
             hasPlacedBet = true;
             hasCashedOut = false;
 
-            playTone(600, 'sine', 0.2); // Bet placed sound
-
+            playTone(600, 'sine', 0.2);
             actionBtn.innerText = "Waiting for Cashout...";
             actionBtn.className = "btn btn-cashout";
 
-            set(ref(db, `activePlayers/${myPlayerId}`), {
-                name: name,
-                bet: currentBet,
-                status: "Playing 🦅"
-            });
+            set(ref(db, `activePlayers/${myPlayerId}`), { name, bet: currentBet, status: "Playing 🦅" });
         }
     </script>
 </body>
