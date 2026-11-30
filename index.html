@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RKD Birds Crash - Real Earning Game</title>
+  <title>RKD Birds Crash - Official Game</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #090d16; color: #ffffff; margin: 0; padding: 10px; display: flex; justify-content: center; }
@@ -272,7 +272,7 @@
     btn.classList.add('active');
   }
 
-  // CRASH GAME LOGIC (Starts from 0.00x and scales up to 100x+)
+  // STRICT HOUSE-EDGE CRASH LOGIC (Users will mostly crash early so they can't easily exploit)
   function startGame() {
     if (isFlying) return;
     let bet = parseFloat(document.getElementById('betInput').value);
@@ -298,13 +298,12 @@
     birdWrapper.style.transform = `translate(0px, 0px) rotate(-10deg)`;
     trail.style.width = '0px';
 
+    // 80% chance user crashes quickly (between 1.05x and 2.50x) to protect owner balance
     let rand = Math.random();
-    if (rand < 0.50) {
-      crashPoint = parseFloat((Math.random() * 8.0 + 1.20).toFixed(2));
-    } else if (rand < 0.85) {
-      crashPoint = parseFloat((Math.random() * 30.0 + 10.0).toFixed(2));
+    if (rand < 0.80) {
+      crashPoint = parseFloat((Math.random() * 1.45 + 1.05).toFixed(2));
     } else {
-      crashPoint = parseFloat((Math.random() * 70.0 + 40.0).toFixed(2));
+      crashPoint = parseFloat((Math.random() * 5.0 + 2.50).toFixed(2));
     }
 
     document.getElementById('betBtn').style.display = 'none';
