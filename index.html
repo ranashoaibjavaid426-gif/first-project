@@ -1,5 +1,4 @@
 
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,37 +9,122 @@ HTML
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #090d16; color: #ffffff; margin: 0; padding: 10px; display: flex; justify-content: center; }
     .app-container { width: 100%; max-width: 450px; background: #131b2e; border-radius: 16px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid #1e293b; }
+    
+    /* Header */
     .header { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 12px 15px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 12px; }
     .brand { font-size: 18px; font-weight: bold; color: #38bdf8; }
     .wallet { font-size: 16px; font-weight: bold; color: #4ade80; }
+
+    /* Tabs */
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .tab-btn { flex: 1; padding: 10px 5px; background: #1e293b; color: #cbd5e1; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; transition: 0.2s; }
     .tab-btn.active { background: #38bdf8; color: #090d16; }
+
+    /* Sections */
     .section { display: none; }
     .section.active { display: block; }
-    .crash-screen { position: relative; height: 230px; background: linear-gradient(180deg, #0284c7 0%, #0f172a 85%, #064e3b 100%); border: 2px solid #38bdf8; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; margin-bottom: 12px; }
-    .cloud { position: absolute; font-size: 28px; opacity: 0.6; animation: moveClouds 8s linear infinite; z-index: 1; }
+
+    /* Real Sky & Crash Game Screen */
+    .crash-screen {
+      position: relative;
+      height: 240px;
+      background: linear-gradient(180deg, #0284c7 0%, #0f172a 85%, #064e3b 100%);
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    /* Moving Clouds Animation */
+    .cloud {
+      position: absolute;
+      font-size: 28px;
+      opacity: 0.6;
+      animation: moveClouds 8s linear infinite;
+      z-index: 1;
+    }
     .cloud1 { top: 20px; left: 100%; animation-duration: 7s; }
     .cloud2 { top: 65px; left: 120%; animation-duration: 11s; font-size: 36px; }
     .cloud3 { top: 110px; left: 110%; animation-duration: 5s; font-size: 22px; }
-    @keyframes moveClouds { 0% { transform: translateX(0); } 100% { transform: translateX(-550px); } }
-    .bird-wrapper { position: absolute; bottom: 25px; left: 25px; width: 65px; height: 65px; z-index: 3; transition: transform 0.15s ease-out; }
-    .bird-svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)); }
-    .wing { transform-origin: 30px 32px; animation: flapWing 0.35s infinite alternate ease-in-out; }
-    .flying-fast .wing { animation: flapWing 0.15s infinite alternate ease-in-out; }
-    .flying-fast { animation: hoverBird 0.4s infinite alternate ease-in-out; }
-    @keyframes flapWing { 0% { transform: rotate(-28deg) scaleY(1); } 100% { transform: rotate(35deg) scaleY(0.8); } }
-    @keyframes hoverBird { 0% { margin-bottom: 0px; } 100% { margin-bottom: 8px; } }
-    .trail { position: absolute; bottom: 15px; left: 15px; width: 0px; height: 4px; background: linear-gradient(90deg, transparent, #facc15, #ef4444); border-radius: 4px; transform-origin: left center; transform: rotate(-22deg); z-index: 2; opacity: 0.8; }
-    .multiplier { font-size: 48px; font-weight: 900; color: #ffffff; z-index: 4; text-shadow: 0 3px 15px rgba(0, 0, 0, 0.9); }
-    .status-text { font-size: 14px; font-weight: bold; color: #fef08a; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 20px; margin-top: 6px; z-index: 4; }
+
+    @keyframes moveClouds {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-550px); }
+    }
+
+    /* Animated Real Flying Bird (SVG) */
+    .bird-wrapper {
+      position: absolute;
+      bottom: 25px;
+      left: 25px;
+      width: 65px;
+      height: 65px;
+      z-index: 3;
+      transition: transform 0.1s ease-out;
+    }
+
+    .bird-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6));
+    }
+
+    /* Wing Flapping Animation */
+    .wing {
+      transform-origin: 30px 32px;
+      animation: flapWing 0.3s infinite alternate ease-in-out;
+    }
+    .flying-fast .wing {
+      animation: flapWing 0.12s infinite alternate ease-in-out;
+    }
+    .flying-fast {
+      animation: hoverBird 0.35s infinite alternate ease-in-out;
+    }
+
+    @keyframes flapWing {
+      0% { transform: rotate(-28deg) scaleY(1); }
+      100% { transform: rotate(35deg) scaleY(0.8); }
+    }
+
+    @keyframes hoverBird {
+      0% { margin-bottom: 0px; }
+      100% { margin-bottom: 6px; }
+    }
+
+    /* Flight Trail */
+    .trail {
+      position: absolute;
+      bottom: 15px;
+      left: 15px;
+      width: 0px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #facc15, #ef4444);
+      border-radius: 4px;
+      transform-origin: left center;
+      transform: rotate(-22deg);
+      z-index: 2;
+      opacity: 0.8;
+    }
+
+    .multiplier { font-size: 46px; font-weight: 900; color: #ffffff; z-index: 4; text-shadow: 0 3px 15px rgba(0, 0, 0, 0.9); }
+    .status-text { font-size: 13px; font-weight: bold; color: #fef08a; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 20px; margin-top: 6px; z-index: 4; }
+
+    /* Controls */
     .control-panel { background: #0f172a; padding: 15px; border-radius: 12px; border: 1px solid #334155; }
     input, select { width: 100%; padding: 11px; margin: 6px 0 12px 0; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 8px; font-size: 15px; }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: 0.2s; }
     .btn-bet { background: #22c55e; color: #052e16; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4); }
     .btn-cashout { background: #f59e0b; color: #451a03; display: none; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.5); }
     .btn-submit { background: #38bdf8; color: #082f49; }
+
+    /* Account Card */
     .account-card { background: #1e293b; padding: 12px; border-radius: 8px; border-left: 4px solid #22c55e; margin-bottom: 12px; font-size: 14px; line-height: 1.6; }
+
+    /* Admin Table */
     .req-item { background: #1e293b; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #334155; font-size: 13px; }
     .req-actions { display: flex; gap: 8px; margin-top: 8px; }
     .btn-approve { flex: 1; background: #22c55e; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; }
@@ -48,39 +132,58 @@ HTML
   </style>
 </head>
 <body>
+
 <div class="app-container">
+  <!-- Top Header -->
   <div class="header">
     <div class="brand">🦅 RKD BIRDS CRASH</div>
     <div class="wallet">PKR <span id="userBalance">1000.00</span></div>
   </div>
+
+  <!-- Navigation Tabs -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('gameTab', this)">🎮 Game</button>
     <button class="tab-btn" onclick="switchTab('depositTab', this)">💰 Deposit</button>
     <button class="tab-btn" onclick="switchTab('withdrawTab', this)">🏦 Withdraw</button>
     <button class="tab-btn" onclick="switchTab('adminTab', this)">🔐 Admin</button>
   </div>
+
+  <!-- 1. GAME TAB -->
   <div id="gameTab" class="section active">
     <div class="crash-screen" id="crashScreen">
+      <!-- Moving Clouds -->
       <div class="cloud cloud1">☁️</div>
       <div class="cloud cloud2">☁️</div>
       <div class="cloud cloud3">☁️</div>
+
+      <!-- Speed Trail -->
       <div class="trail" id="flightTrail"></div>
+
+      <!-- Real Animated Flying Bird -->
       <div class="bird-wrapper" id="birdWrapper">
         <svg class="bird-svg" id="birdSvg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tail -->
           <polygon points="8,34 18,30 16,38" fill="#d97706"/>
+          <!-- Body -->
           <ellipse cx="32" cy="34" rx="16" ry="10" fill="#f59e0b"/>
           <ellipse cx="34" cy="37" rx="12" ry="6" fill="#fef3c7"/>
+          <!-- Head -->
           <circle cx="46" cy="27" r="8" fill="#ffffff"/>
+          <!-- Beak -->
           <polygon points="53,26 62,29 53,31" fill="#facc15"/>
+          <!-- Eye -->
           <circle cx="48" cy="25" r="2" fill="#090d16"/>
           <circle cx="48.5" cy="24.5" r="0.7" fill="#ffffff"/>
+          <!-- Flapping Wing -->
           <path class="wing" d="M 24 32 Q 32 10 42 28 Q 32 34 24 32 Z" fill="#b45309"/>
         </svg>
         <div id="boomEffect" style="display:none; font-size:48px; position:absolute; top:-5px; left:5px;">💥</div>
       </div>
+
       <div class="multiplier" id="multiplierDisplay">1.00x</div>
       <div class="status-text" id="gameStatus">Bet lagayein aur Bird udayein!</div>
     </div>
+
     <div class="control-panel">
       <label style="font-size:13px; color:#94a3b8;">Bet Amount (PKR):</label>
       <input type="number" id="betInput" value="100" min="10">
@@ -88,13 +191,15 @@ HTML
       <button class="btn btn-cashout" id="cashoutBtn" onclick="cashOut()">Cash Out Now</button>
     </div>
   </div>
+
+  <!-- 2. DEPOSIT TAB -->
   <div id="depositTab" class="section">
     <div class="control-panel">
       <h3 style="margin-top:0; color:#38bdf8;">Real Money Deposit</h3>
       <div class="account-card">
         <strong>Method:</strong> Easypaisa / JazzCash<br>
         <strong>Account Title:</strong> RANA SHOAIB (RKD)<br>
-        <strong>Account Number:</strong> <span style="color:#facc15; font-weight:bold;">0300-1234567</span>
+        <strong>Account Number:</strong> <span style="color:#facc15; font-weight:bold;">03005589426</span>
       </div>
       <label style="font-size:13px; color:#94a3b8;">Amount Sent (PKR):</label>
       <input type="number" id="depAmount" placeholder="e.g. 500">
@@ -103,6 +208,8 @@ HTML
       <button class="btn btn-submit" onclick="submitDeposit()">Submit Deposit Request</button>
     </div>
   </div>
+
+  <!-- 3. WITHDRAW TAB -->
   <div id="withdrawTab" class="section">
     <div class="control-panel">
       <h3 style="margin-top:0; color:#38bdf8;">Withdraw Earnings</h3>
@@ -118,9 +225,13 @@ HTML
       <button class="btn btn-submit" onclick="submitWithdraw()">Request Withdraw</button>
     </div>
   </div>
+
+  <!-- 4. OWNER ADMIN PANEL -->
   <div id="adminTab" class="section">
     <div class="control-panel">
       <h3 style="margin-top:0; color:#facc15;">Owner Control Panel</h3>
+      
+      <!-- Manual Balance Adjust -->
       <div style="background:#1e293b; padding:10px; border-radius:8px; margin-bottom:12px; border:1px solid #475569;">
         <label style="font-size:12px; color:#38bdf8; font-weight:bold;">Manual Balance Adjust (PKR):</label>
         <input type="number" id="adminAmount" placeholder="Amount likhein (e.g. 500)" style="margin-bottom:8px;">
@@ -129,6 +240,7 @@ HTML
           <button class="btn-reject" onclick="manualAdjust(false)">- Minus Balance</button>
         </div>
       </div>
+
       <p style="font-size:12px; color:#94a3b8;">User Deposit & Withdraw Requests:</p>
       <div id="requestsList">
         <p style="color:#64748b; font-size:13px;">No pending requests</p>
@@ -136,6 +248,7 @@ HTML
     </div>
   </div>
 </div>
+
 <script>
   let balance = parseFloat(localStorage.getItem('rkd_balance')) || 1000.00;
   let requests = JSON.parse(localStorage.getItem('rkd_requests')) || [];
@@ -144,18 +257,22 @@ HTML
   let currentBet = 0;
   let crashPoint = 1.00;
   let gameInterval = null;
+
   function updateUI() {
     document.getElementById('userBalance').innerText = balance.toFixed(2);
     localStorage.setItem('rkd_balance', balance);
     localStorage.setItem('rkd_requests', JSON.stringify(requests));
     renderRequests();
   }
+
   function switchTab(tabId, btn) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
   }
+
+  // CRASH GAME LOGIC (Starts from 1.00x and goes up to high multipliers)
   function startGame() {
     if (isFlying) return;
     let bet = parseFloat(document.getElementById('betInput').value);
@@ -163,56 +280,79 @@ HTML
       alert("Sahi bet amount likhein ya balance check karein!");
       return;
     }
+
     balance -= bet;
     currentBet = bet;
     currentMultiplier = 1.00;
     isFlying = true;
     updateUI();
+
     const birdWrapper = document.getElementById('birdWrapper');
     const birdSvg = document.getElementById('birdSvg');
     const boomEffect = document.getElementById('boomEffect');
     const trail = document.getElementById('flightTrail');
+
     birdSvg.style.display = 'block';
     boomEffect.style.display = 'none';
     birdWrapper.classList.add('flying-fast');
-    birdWrapper.style.transform = `translate(0px, 0px) rotate(-12deg)`;
+    birdWrapper.style.transform = `translate(0px, 0px) rotate(-10deg)`;
     trail.style.width = '0px';
-    crashPoint = parseFloat((Math.random() * 4.85 + 1.15).toFixed(2));
+
+    let rand = Math.random();
+    if (rand < 0.60) {
+      crashPoint = parseFloat((Math.random() * 4.0 + 1.10).toFixed(2));
+    } else if (rand < 0.90) {
+      crashPoint = parseFloat((Math.random() * 20.0 + 5.10).toFixed(2));
+    } else {
+      crashPoint = parseFloat((Math.random() * 75.0 + 25.10).toFixed(2));
+    }
+
     document.getElementById('betBtn').style.display = 'none';
     document.getElementById('cashoutBtn').style.display = 'block';
     document.getElementById('multiplierDisplay').style.color = '#ffffff';
     document.getElementById('gameStatus').innerText = "Bird aasman mein ud raha hai... Cash Out karein!";
+
     let step = 0;
     gameInterval = setInterval(() => {
-      currentMultiplier += 0.04;
-      step += 3.5;
-      let moveX = Math.min(step, 260);
-      let moveY = Math.min(step * 0.45, 115);
+      let increment = 0.02 + (currentMultiplier * 0.015);
+      currentMultiplier += increment;
+      step += 2.8;
+
+      let moveX = Math.min(step, 270);
+      let moveY = Math.min(step * 0.42, 120);
+
       document.getElementById('multiplierDisplay').innerText = currentMultiplier.toFixed(2) + "x";
       document.getElementById('cashoutBtn').innerText = "Cash Out (" + (currentBet * currentMultiplier).toFixed(0) + " PKR)";
+      
       birdWrapper.style.transform = `translate(${moveX}px, -${moveY}px) rotate(-15deg)`;
-      trail.style.width = `${Math.min(step * 1.05, 270)}px`;
+      trail.style.width = `${Math.min(step * 1.05, 280)}px`;
+
       if (currentMultiplier >= crashPoint) {
         endGame(false);
       }
-    }, 100);
+    }, 90);
   }
+
   function cashOut() {
     if (!isFlying) return;
     let winAmount = currentBet * currentMultiplier;
     balance += winAmount;
     endGame(true, winAmount);
   }
+
   function endGame(won, winAmount = 0) {
     clearInterval(gameInterval);
     isFlying = false;
+
     const birdWrapper = document.getElementById('birdWrapper');
     const birdSvg = document.getElementById('birdSvg');
     const boomEffect = document.getElementById('boomEffect');
     const trail = document.getElementById('flightTrail');
+
     birdWrapper.classList.remove('flying-fast');
     document.getElementById('betBtn').style.display = 'block';
     document.getElementById('cashoutBtn').style.display = 'none';
+
     if (won) {
       document.getElementById('multiplierDisplay').style.color = '#4ade80';
       document.getElementById('gameStatus').innerText = `Mubarak! Aap ne ${winAmount.toFixed(2)} PKR jeet liye! 🎉`;
@@ -225,9 +365,11 @@ HTML
       birdSvg.style.display = 'none';
       boomEffect.style.display = 'block';
       trail.style.width = '0px';
+
       document.getElementById('multiplierDisplay').style.color = '#ef4444';
       document.getElementById('multiplierDisplay').innerText = "CRASHED @ " + currentMultiplier.toFixed(2) + "x";
       document.getElementById('gameStatus').innerText = "Bird crash ho gaya! Dobara koshish karein.";
+
       setTimeout(() => {
         boomEffect.style.display = 'none';
         birdSvg.style.display = 'block';
@@ -236,6 +378,8 @@ HTML
     }
     updateUI();
   }
+
+  // DEPOSIT & WITHDRAW LOGIC
   function submitDeposit() {
     let amt = parseFloat(document.getElementById('depAmount').value);
     let tid = document.getElementById('depTid').value.trim();
@@ -249,6 +393,7 @@ HTML
     updateUI();
     alert("Deposit request bhej di gayi hai! Admin panel mein check karein.");
   }
+
   function submitWithdraw() {
     let method = document.getElementById('withMethod').value;
     let num = document.getElementById('withNumber').value.trim();
@@ -264,6 +409,8 @@ HTML
     updateUI();
     alert("Withdraw request submit ho gayi hai!");
   }
+
+  // ADMIN PANEL LOGIC
   function renderRequests() {
     let list = document.getElementById('requestsList');
     if (requests.length === 0) {
@@ -281,6 +428,7 @@ HTML
       </div>
     `).join('');
   }
+
   function handleRequest(id, isApproved) {
     let reqIndex = requests.findIndex(r => r.id === id);
     if (reqIndex === -1) return;
@@ -293,6 +441,7 @@ HTML
     requests.splice(reqIndex, 1);
     updateUI();
   }
+
   function manualAdjust(isAdd) {
     let amt = parseFloat(document.getElementById('adminAmount').value);
     if (isNaN(amt) || amt <= 0) {
@@ -313,7 +462,9 @@ HTML
     document.getElementById('adminAmount').value = '';
     updateUI();
   }
+
   updateUI();
 </script>
+
 </body>
 </html>
