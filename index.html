@@ -213,12 +213,16 @@
   <div id="withdrawTab" class="section">
     <div class="control-panel">
       <h3 style="margin-top:0; color:#38bdf8;">Withdraw Earnings</h3>
+      <div class="account-card" style="border-left-color: #f59e0b;">
+        <strong>Official Owner Number:</strong><br>
+        <span style="color:#facc15; font-weight:bold;">03005589426</span> (Rana Javaid Iqbal)
+      </div>
       <label style="font-size:13px; color:#94a3b8;">Select Account:</label>
       <select id="withMethod">
         <option value="Easypaisa">Easypaisa</option>
         <option value="JazzCash">JazzCash</option>
       </select>
-      <label style="font-size:13px; color:#94a3b8;">Your Account Number:</label>
+      <label style="font-size:13px; color:#94a3b8;">Your Mobile Number:</label>
       <input type="text" id="withNumber" placeholder="03XXXXXXXXX">
       <label style="font-size:13px; color:#94a3b8;">Withdraw Amount (PKR):</label>
       <input type="number" id="withAmount" placeholder="e.g. 500">
@@ -272,7 +276,7 @@
     btn.classList.add('active');
   }
 
-  // STRICT HOUSE-EDGE CRASH LOGIC (Users will mostly crash early so they can't easily exploit)
+  // GAME CRASH LOGIC WITH HOUSE EDGE
   function startGame() {
     if (isFlying) return;
     let bet = parseFloat(document.getElementById('betInput').value);
@@ -298,7 +302,6 @@
     birdWrapper.style.transform = `translate(0px, 0px) rotate(-10deg)`;
     trail.style.width = '0px';
 
-    // 80% chance user crashes quickly (between 1.05x and 2.50x) to protect owner balance
     let rand = Math.random();
     if (rand < 0.80) {
       crashPoint = parseFloat((Math.random() * 1.45 + 1.05).toFixed(2));
@@ -406,7 +409,7 @@
     document.getElementById('withNumber').value = '';
     document.getElementById('withAmount').value = '';
     updateUI();
-    alert("Withdraw request submit ho gayi hai!");
+    alert("Withdraw request successfully submit ho gayi hai! Admin approval ka intezar karein.");
   }
 
   // ADMIN PANEL LOGIC
