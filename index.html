@@ -1,1 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RKD Realistic Archery Bird Hunter</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1a2a3a;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  #ui-layer {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hud-box {
+    background: rgba(15, 23, 30, 0.75);
+    border: 2px solid #d4af37;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+  }
+  .hud-box span {
+    color: #ffd700;
+  }
+  #start-screen, #game-over-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 18, 25, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    z-index: 20;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 36px;
+    color: #ffd700;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.8);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  p {
+    font-size: 16px;
+    color: #dce6f0;
+    max-width: 400px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+  }
+  button {
+    background: linear-gradient(135deg, #d4af37, #aa7c11);
+    color: #111;
+    border: none;
+    padding: 14px 36px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+    transition: transform 0.15s;
+  }
+  button:active {
+    transform: scale(0.95);
+  }
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
 
+<div id="ui-layer">
+  <div class="hud-box">Score: <span id="score-val">0</span></div>
+  <div class="hud-box">Time: <span id="time-val">60</span>s</div>
+  <div class="hud-box">Arrows: <span id="arrows-val">∞</span></div>
+</div>
+
+<div id="start-screen">
+  <h1>🏹 RKD BIRD HUNTER</h1>
+  <p>Screen ko touch karke peechay khinchein (drag) aur urty huay parindon ka nishana lagayein!</p>
+  <button onclick="startGame()">SHIKAR SHURU KAREIN</button>
+</div>
+
+<div id="game-over-screen" class="hidden">
+  <h1>WAQT KHATAM!</h1>
+  <p id="final-score-text" style="font-size: 22px; color: #ffd700; font-weight: bold;">Total Score: 0</p>
+  <button onclick="startGame()">DOBARA KHELEIN</button>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+function resize() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Game State
+let gameRunning = false;
+let score = 0;
+let timeLeft = 60;
+let timerInterval;
+
+// Audio Context for Realistic Sound Effects (No external files needed)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+
+  if (type === 'shoot') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(300, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.18);
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else if (type === 'hit') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(600, now);
+    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+    gain.gain.setValueAtTime(0.4, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+}
+
+// Bow & Hunter Setup
+const hunter = {
+  x: 90,
+  y: 0,
+  angle: -0.3,
+  pulling: false,
+  pullPower: 0,
+  maxPull: 140
+};
+
+let dragStart = { x: 0, y: 0 };
+let dragCurrent = { x: 0, y: 0 };
+
+// Entities
+let arrows = [];
+let birds = [];
+let feathers = [];
+let floatingTexts = [];
+let clouds = [];
+
+// Initialize Clouds
+for (let i = 0; i < 6; i++) {
+  clouds.push({
+    x: Math.random() * width,
+    y: Math.random() * (height * 0.4),
+    speed: 0.2 + Math.random() * 0.3,
+    scale: 0.6 + Math.random() * 0.8
+  });
+}
+
+// Bird Types (Realistic colors & behaviors)
+const birdTypes = [
+  { name: 'Eagle', color: '#4a3219', wingColor: '#2c1d0e', belly: '#d9c5a0', size: 26, speed: 3.2, points: 30 },
+  { name: 'Duck', color: '#2e5a44', wingColor: '#1e3f2e', belly: '#8c7a6b', size: 22, speed: 2.5, points: 20 },
+  { name: 'Falcon', color: '#6e665f', wingColor: '#3b3632', belly: '#e8e4e1', size: 18, speed: 4.5, points: 50 },
+  { name: 'Pigeon', color: '#7d8c99', wingColor: '#525f6b', belly: '#b0bec5', size: 16, speed: 2.8, points: 15 }
+];
+
+function spawnBird() {
+  if (!gameRunning) return;
+  const type = birdTypes[Math.floor(Math.random() * birdTypes.length)];
+  const fromLeft = Math.random() > 0.7; // Mostly fly from right to left towards hunter
+  const yPos = 60 + Math.random() * (height * 0.55);
+  
+  birds.push({
+    x: fromLeft ? -40 : width + 40,
+    y: yPos,
+    baseY: yPos,
+    vx: fromLeft ? type.speed : -type.speed,
+    wingPhase: Math.random() * Math.PI * 2,
+    wingSpeed: 0.22 + (type.speed * 0.03),
+    type: type,
+    hit: false,
+    vy: 0,
+    rotation: 0
+  });
+}
+
+// Input Handling (Touch & Mouse)
+function onDown(x, y) {
+  if (!gameRunning) return;
+  hunter.pulling = true;
+  dragStart = { x, y };
+  dragCurrent = { x, y };
+}
+
+function onMove(x, y) {
+  if (!hunter.pulling) return;
+  dragCurrent = { x, y };
+  const dx = dragStart.x - dragCurrent.x;
+  const dy = dragStart.y - dragCurrent.y;
+  const dist = Math.hypot(dx, dy);
+  hunter.pullPower = Math.min(dist, hunter.maxPull);
+  if (dist > 5) {
+    hunter.angle = Math.atan2(dy, dx);
+  }
+}
+
+function onUp() {
+  if (!hunter.pulling) return;
+  hunter.pulling = false;
+  if (hunter.pullPower > 20) {
+    fireArrow();
+  }
+  hunter.pullPower = 0;
+}
+
+canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+window.addEventListener('mouseup', onUp);
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  onDown(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+window.addEventListener('touchmove', e => {
+  e.preventDefault();
+  onMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+window.addEventListener('touchend', onUp);
+
+function fireArrow() {
+  playSound('shoot');
+  const speed = (hunter.pullPower / hunter.maxPull) * 24 + 6;
+  arrows.push({
+    x: hunter.x + Math.cos(hunter.angle) * 35,
+    y: hunter.y - 35 + Math.sin(hunter.angle) * 35,
+    vx: Math.cos(hunter.angle) * speed,
+    vy: Math.sin(hunter.angle) * speed,
+    angle: hunter.angle,
+    active: true
+  });
+}
+
+function createFeathers(x, y, color) {
+  for (let i = 0; i < 14; i++) {
+    feathers.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6 - 1,
+      size: 4 + Math.random() * 5,
+      color: color,
+      alpha: 1,
+      rot: Math.random() * Math.PI
+    });
+  }
+}
+
+function startGame() {
+  score = 0;
+  timeLeft = 60;
+  arrows = [];
+  birds = [];
+  feathers = [];
+  floatingTexts = [];
+  document.getElementById('score-val').innerText = score;
+  document.getElementById('time-val').innerText = timeLeft;
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('game-over-screen').classList.add('hidden');
+  gameRunning = true;
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('time-val').innerText = timeLeft;
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame() {
+  gameRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById('final-score-text').innerText = `Total Score: ${score}`;
+  document.getElementById('game-over-screen').classList.remove('hidden');
+}
+
+// Drawing Functions (Realistic Environment)
+function drawEnvironment() {
+  // Sky Gradient (Golden Hour Sunset/Sunrise look)
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+  skyGrad.addColorStop(0, '#1e4d7b');
+  skyGrad.addColorStop(0.5, '#5b9bd5');
+  skyGrad.addColorStop(0.85, '#f4b183');
+  skyGrad.addColorStop(1, '#2d4c2b');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // Sun
+  ctx.beginPath();
+  ctx.arc(width * 0.8, height * 0.22, 45, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 240, 180, 0.85)';
+  ctx.fill();
+
+  // Clouds
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  clouds.forEach(c => {
+    c.x += c.speed;
+    if (c.x > width + 100) c.x = -100;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 25 * c.scale, 0, Math.PI * 2);
+    ctx.arc(c.x + 22 * c.scale, c.y - 8 * c.scale, 30 * c.scale, 0, Math.PI * 2);
+    ctx.arc(c.x + 48 * c.scale, c.y, 24 * c.scale, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Distant Mountains
+  ctx.fillStyle = '#385775';
+  ctx.beginPath();
+  ctx.moveTo(0, height - 110);
+  ctx.lineTo(width * 0.25, height - 240);
+  ctx.lineTo(width * 0.55, height - 140);
+  ctx.lineTo(width * 0.85, height - 260);
+  ctx.lineTo(width, height - 150);
+  ctx.lineTo(width, height);
+  ctx.lineTo(0, height);
+  ctx.fill();
+
+  // Midground Hills & Forest Silhouette
+  ctx.fillStyle = '#254229';
+  ctx.beginPath();
+  ctx.moveTo(0, height - 80);
+  ctx.quadraticCurveTo(width * 0.3, height - 150, width * 0.6, height - 90);
+  ctx.quadraticCurveTo(width * 0.85, height - 50, width, height - 110);
+  ctx.lineTo(width, height);
+  ctx.lineTo(0, height);
+  ctx.fill();
+
+  // Ground
+  const groundY = height - 65;
+  ctx.fillStyle = '#1b331e';
+  ctx.fillRect(0, groundY, width, 65);
+  hunter.y = groundY;
+}
+
+function drawHunterAndBow() {
+  const hx = hunter.x;
+  const hy = hunter.y;
+
+  // Hunter Silhouette / Figure
+  ctx.save();
+  // Legs
+  ctx.strokeStyle = '#11181f';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(hx, hy - 30);
+  ctx.lineTo(hx - 12, hy);
+  ctx.moveTo(hx, hy - 30);
+  ctx.lineTo(hx + 12, hy);
+  ctx.stroke();
+
+  // Torso
+  ctx.beginPath();
+  ctx.moveTo(hx, hy - 30);
+  ctx.lineTo(hx + 4, hy - 65);
+  ctx.stroke();
+
+  // Head & Hunter Hat
+  ctx.fillStyle = '#11181f';
+  ctx.beginPath();
+  ctx.arc(hx + 5, hy - 76, 9, 0, Math.PI * 2);
+  ctx.fill();
+  // Hat brim
+  ctx.fillRect(hx - 8, hy - 83, 28, 3);
+  ctx.fillRect(hx - 2, hy - 90, 15, 7);
+
+  // Bow Pivot (Shoulder)
+  const shoulderX = hx + 5;
+  const shoulderY = hy - 55;
+
+  ctx.translate(shoulderX, shoulderY);
+  ctx.rotate(hunter.angle);
+
+  // Pull offset
+  const pullDist = (hunter.pullPower / hunter.maxPull) * 28;
+
+  // Bow Wood (Curved Arc)
+  ctx.strokeStyle = '#8b4513';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(12, 0, 38, -Math.PI * 0.42, Math.PI * 0.42);
+  ctx.stroke();
+
+  // Bow String
+  ctx.strokeStyle = '#e0e0e0';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(12 + Math.cos(-Math.PI * 0.42) * 38, Math.sin(-Math.PI * 0.42) * 38);
+  ctx.lineTo(22 - pullDist, 0);
+  ctx.lineTo(12 + Math.cos(Math.PI * 0.42) * 38, Math.sin(Math.PI * 0.42) * 38);
+  ctx.stroke();
+
+  // Loaded Arrow (if pulling or ready)
+  if (gameRunning) {
+    const arrowStart = 22 - pullDist;
+    const arrowLen = 52;
+    ctx.strokeStyle = '#d2b48c';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(arrowStart, 0);
+    ctx.lineTo(arrowStart + arrowLen, 0);
+    ctx.stroke();
+
+    // Steel Arrowhead
+    ctx.fillStyle = '#cfd8dc';
+    ctx.beginPath();
+    ctx.moveTo(arrowStart + arrowLen + 8, 0);
+    ctx.lineTo(arrowStart + arrowLen - 2, -4);
+    ctx.lineTo(arrowStart + arrowLen - 2, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fletching (Feathers)
+    ctx.fillStyle = '#d32f2f';
+    ctx.fillRect(arrowStart, -3, 8, 6);
+  }
+
+  // Aim Trajectory Dots while pulling
+  if (hunter.pulling && hunter.pullPower > 20) {
+    const speed = (hunter.pullPower / hunter.maxPull) * 24 + 6;
+    ctx.fillStyle = 'rgba(255, 215, 0, 0.65)';
+    for (let t = 3; t <= 18; t += 3) {
+      const px = t * speed;
+      // Gravity effect along rotated axis requires world space, simplified visual guide:
+      ctx.beginPath();
+      ctx.arc(40 + px * 0.7, (t * t * 0.18), 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawBird(b) {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  if (b.vx < 0) ctx.scale(-1, 1); // Flip horizontally if flying left
+  ctx.rotate(b.rotation);
+
+  const s = b.type.size;
+  const wingY = Math.sin(b.wingPhase) * (s * 0.85);
+
+  // Back Wing
+  ctx.fillStyle = b.type.wingColor;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.2, -2);
+  ctx.quadraticCurveTo(-s * 0.5, -wingY - 5, -s * 0.9, -wingY * 0.7);
+  ctx.lineTo(s * 0.1, 0);
+  ctx.fill();
+
+  // Tail Feathers
+  ctx.fillStyle = b.type.wingColor;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.7, 0);
+  ctx.lineTo(-s * 1.25, -s * 0.25);
+  ctx.lineTo(-s * 1.2, s * 0.2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Realistic Streamlined Body
+  ctx.fillStyle = b.type.color;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, s * 0.8, s * 0.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Belly Shading
+  ctx.fillStyle = b.type.belly;
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.12, s * 0.65, s * 0.2, 0, 0, Math.PI);
+  ctx.fill();
+
+  // Head
+  ctx.fillStyle = b.type.color;
+  ctx.beginPath();
+  ctx.arc(s * 0.75, -s * 0.12, s * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sharp Beak
+  ctx.fillStyle = '#ffb300';
+  ctx.beginPath();
+  ctx.moveTo(s * 1.0, -s * 0.18);
+  ctx.lineTo(s * 1.35, -s * 0.08);
+  ctx.lineTo(s * 1.0, -s * 0.02);
+  ctx.closePath();
+  ctx.fill();
+
+  // Eye
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(s * 0.82, -s * 0.16, s * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(s * 0.84, -s * 0.16, s * 0.04, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Front Wing (Animated Flapping)
+  ctx.fillStyle = b.type.color;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.1, 0);
+  ctx.quadraticCurveTo(-s * 0.2, wingY, -s * 0.85, wingY * 0.9);
+  ctx.quadraticCurveTo(-s * 0.4, wingY * 0.3, -s * 0.3, 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// Main Game Loop
+let lastSpawn = 0;
+function update(timestamp) {
+  ctx.clearRect(0, 0, width, height);
+
+  drawEnvironment();
+  drawHunterAndBow();
+
+  // Spawn birds periodically
+  if (gameRunning && timestamp - lastSpawn > 1300) {
+    spawnBird();
+    lastSpawn = timestamp;
+  }
+
+  // Update & Draw Arrows
+  for (let i = arrows.length - 1; i >= 0; i--) {
+    let a = arrows[i];
+    if (a.active) {
+      a.vy += 0.32; // Realistic Gravity
+      a.x += a.vx;
+      a.y += a.vy;
+      a.angle = Math.atan2(a.vy, a.vx);
+    }
+
+    // Draw Arrow
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(a.angle);
+    ctx.strokeStyle = '#e6ccb2';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-25, 0);
+    ctx.lineTo(25, 0);
+    ctx.stroke();
+
+    // Tip
+    ctx.fillStyle = '#eceff1';
+    ctx.beginPath();
+    ctx.moveTo(32, 0);
+    ctx.lineTo(22, -4);
+    ctx.lineTo(22, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Red Feathers
+    ctx.fillStyle = '#e53935';
+    ctx.fillRect(-25, -3, 8, 6);
+    ctx.restore();
+
+    // Ground collision
+    if (a.y >= hunter.y && a.active) {
+      a.active = false;
+      a.y = hunter.y;
+    }
+
+    // Remove off-screen arrows
+    if (a.x > width + 100 || a.x < -100 || a.y > height + 50) {
+      arrows.splice(i, 1);
+    }
+  }
+
+  // Update & Draw Birds
+  for (let i = birds.length - 1; i >= 0; i--) {
+    let b = birds[i];
+    if (!b.hit) {
+      b.x += b.vx;
+      b.wingPhase += b.wingSpeed;
+      b.y = b.baseY + Math.sin(b.wingPhase * 0.4) * 12;
+
+      // Check collision with active arrows
+      for (let j = arrows.length - 1; j >= 0; j--) {
+        let a = arrows[j];
+        if (!a.active) continue;
+        const tipX = a.x + Math.cos(a.angle) * 25;
+        const tipY = a.y + Math.sin(a.angle) * 25;
+        const dist = Math.hypot(tipX - b.x, tipY - b.y);
+
+        if (dist < b.type.size + 8) {
+          b.hit = true;
+          b.vy = 2;
+          arrows.splice(j, 1);
+          playSound('hit');
+          score += b.type.points;
+          document.getElementById('score-val').innerText = score;
+          createFeathers(b.x, b.y, b.type.color);
+          floatingTexts.push({
+            x: b.x,
+            y: b.y - 15,
+            text: `+${b.type.points}`,
+            alpha: 1
+          });
+          break;
+        }
+      }
+    } else {
+      // Falling bird animation
+      b.vy += 0.35;
+      b.y += b.vy;
+      b.x += b.vx * 0.4;
+      b.rotation += 0.12;
+    }
+
+    drawBird(b);
+
+    // Remove off-screen birds
+    if (b.x < -100 || b.x > width + 100 || b.y > height + 50) {
+      birds.splice(i, 1);
+    }
+  }
+
+  // Update & Draw Feathers
+  for (let i = feathers.length - 1; i >= 0; i--) {
+    let f = feathers[i];
+    f.x += f.vx;
+    f.y += f.vy;
+    f.vy += 0.08;
+    f.alpha -= 0.02;
+    f.rot += 0.05;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, f.alpha);
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.rot);
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, f.size, f.size * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (f.alpha <= 0) feathers.splice(i, 1);
+  }
+
+  // Floating Score Text
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    let ft = floatingTexts[i];
+    ft.y -= 1.2;
+    ft.alpha -= 0.02;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ft.alpha);
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+    if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+  }
+
+  requestAnimationFrame(update);
+}
+
+requestAnimationFrame(update);
+</script>
+</body>
+</html>
