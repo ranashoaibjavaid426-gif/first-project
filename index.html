@@ -41,18 +41,16 @@
       background: #111;
     }
 
-    /* آئی فریم کے ذریعے ویڈیو کا بہترین ویو */
-    iframe {
+    video {
       width: 100%;
       height: 100%;
-      border: none;
-      pointer-events: auto;
+      object-fit: cover;
     }
 
     .actions {
       position: absolute;
       right: 15px;
-      bottom: 120px;
+      bottom: 100px;
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -86,7 +84,6 @@
       left: 15px;
       z-index: 10;
       text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
-      pointer-events: none;
     }
 
     .video-info h3 {
@@ -101,7 +98,7 @@
     
     <!-- پہلی ویڈیو -->
     <div class="video-card">
-      <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&loop=1&playlist=jfKfPfyJRdk" allow="autoplay"></iframe>
+      <video src="https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4" controls loop playsinline></video>
       <div class="actions">
         <button class="action-btn" onclick="toggleLike(this)">❤️</button>
         <button class="action-btn">💬</button>
@@ -109,13 +106,13 @@
       </div>
       <div class="video-info">
         <h3>@rkd_official</h3>
-        <p>شارٹ ویڈیو ایپ #vlog #trending</p>
+        <p>خوبصورت قدرتی مناظر #nature #vlog</p>
       </div>
     </div>
 
     <!-- دوسری ویڈیو -->
     <div class="video-card">
-      <iframe src="https://www.youtube.com/embed/5qap5aO4i9A?autoplay=1&mute=1&loop=1&playlist=5qap5aO4i9A" allow="autoplay"></iframe>
+      <video src="https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4" controls loop playsinline></video>
       <div class="actions">
         <button class="action-btn" onclick="toggleLike(this)">❤️</button>
         <button class="action-btn">💬</button>
@@ -123,7 +120,7 @@
       </div>
       <div class="video-info">
         <h3>@rana_shoaib</h3>
-        <p>فطرت کے نظارے #nature #pakistan</p>
+        <p>سمندر کی لہریں #travel #pakistan</p>
       </div>
     </div>
 
