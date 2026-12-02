@@ -4,27 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RKD Online Selling Point</title>
+    <title>3S Pizza Store - Online Ordering</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 50px; }
-        header { background: #1e293b; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #38bdf8; position: sticky; top: 0; z-index: 100; }
-        header h1 { font-size: 20px; color: #38bdf8; text-transform: uppercase; letter-spacing: 1px; }
-        .cart-badge { background: #ef4444; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        header { background: #1e293b; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f97316; position: sticky; top: 0; z-index: 100; }
+        header h1 { font-size: 20px; color: #f97316; text-transform: uppercase; letter-spacing: 1px; }
+        .cart-badge { background: #ef4444; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
         .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
-        .banner { background: linear-gradient(135deg, #0284c7, #2563eb); padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
+        .banner { background: linear-gradient(135deg, #ea580c, #dc2626); padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
         .banner h2 { font-size: 22px; margin-bottom: 5px; }
-        .banner p { font-size: 13px; color: #e2e8f0; }
+        .banner p { font-size: 13px; color: #ffedd5; }
         .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .product-card { background: #1e293b; border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: space-between; }
         .product-card h3 { font-size: 15px; margin-bottom: 5px; color: #f1f5f9; }
-        .product-card .price { font-size: 14px; color: #38bdf8; font-weight: bold; margin-bottom: 10px; }
-        .btn { background: #38bdf8; color: #0f172a; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 12px; }
-        .btn:hover { background: #0ea5e9; }
+        .product-card .price { font-size: 13px; color: #f97316; font-weight: bold; margin-bottom: 10px; }
+        select { width: 100%; padding: 6px; margin-bottom: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 4px; color: white; font-size: 12px; }
+        .btn { background: #f97316; color: #fff; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 12px; width: 100%; }
+        .btn:hover { background: #ea580c; }
         .checkout-section { background: #1e293b; margin-top: 25px; padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
-        .checkout-section h3 { margin-bottom: 12px; font-size: 16px; color: #38bdf8; }
+        .checkout-section h3 { margin-bottom: 12px; font-size: 16px; color: #f97316; }
         .input-field { width: 100%; padding: 10px; margin-bottom: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; color: white; font-size: 14px; }
-        .cart-items { font-size: 13px; margin-bottom: 10px; color: #cbd5e1; max-height: 100px; overflow-y: auto; }
+        .cart-items { font-size: 13px; margin-bottom: 10px; color: #cbd5e1; max-height: 120px; overflow-y: auto; }
         .whatsapp-btn { width: 100%; background: #22c55e; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; margin-top: 5px; }
         .whatsapp-btn:hover { background: #16a34a; }
     </style>
@@ -32,47 +33,51 @@
 <body>
 
     <header>
-        <h1>RKD Store</h1>
+        <h1>🍕 3S Pizza</h1>
         <div class="cart-badge" id="cartCount">Cart: 0</div>
     </header>
 
     <div class="container">
         <div class="banner">
-            <h2>Welcome to RKD Selling Point</h2>
-            <p>Apna order select karein aur seedha WhatsApp par bhejein!</p>
+            <h2>Welcome to 3S Pizza Point</h2>
+            <p>Garama-Garam Pizza order karein aur foran WhatsApp par rabta karein!</p>
         </div>
 
         <div class="products-grid" id="productGrid">
-            <!-- Products will load dynamically -->
+            <!-- Dynamic Pizzas -->
         </div>
 
         <div class="checkout-section">
-            <h3>🛒 Complete Your Order</h3>
+            <h3>🛒 Order Summary</h3>
             <div class="cart-items" id="cartSummary">No items added to cart yet.</div>
             <input type="text" id="custName" class="input-field" placeholder="Apka Naam (Your Name)">
             <input type="text" id="custPhone" class="input-field" placeholder="Apka Phone Number">
-            <input type="text" id="custAddress" class="input-field" placeholder="Apka Pata (Delivery Address)">
-            <button class="whatsapp-btn" onclick="sendToWhatsApp()">Order on WhatsApp 🚀</button>
+            <input type="text" id="custAddress" class="input-field" placeholder="Delivery Address / Location">
+            <button class="whatsapp-btn" onclick="sendToWhatsApp()">Send Order on WhatsApp 🚀</button>
         </div>
     </div>
 
     <script>
-        const products = [
-            { id: 1, name: "RKD Custom T-Shirt", price: 1500 },
-            { id: 2, name: "Smart Watch Ultra", price: 3500 },
-            { id: 3, name: "Wireless Earbuds", price: 2200 },
-            { id: 4, name: "Led Ring Light", price: 1800 }
+        const pizzas = [
+            { id: 1, name: "Fajita Special Pizza", prices: { Small: 650, Medium: 1200, Large: 1800 } },
+            { id: 2, name: "Chicken Tikka Pizza", prices: { Small: 600, Medium: 1100, Large: 1700 } },
+            { id: 3, name: "Super Creamy Crown", prices: { Small: 750, Medium: 1350, Large: 2000 } },
+            { id: 4, name: "3S Special Supreme", prices: { Small: 800, Medium: 1450, Large: 2200 } }
         ];
 
         let cart = [];
 
-        function renderProducts() {
+        function renderPizzas() {
             const grid = document.getElementById('productGrid');
-            grid.innerHTML = products.map(p => `
+            grid.innerHTML = pizzas.map(p => `
                 <div class="product-card">
                     <div>
                         <h3>${p.name}</h3>
-                        <div class="price">Rs. ${p.price}</div>
+                        <select id="size-${p.id}">
+                            <option value="Small">Small - Rs. ${p.prices.Small}</option>
+                            <option value="Medium" selected>Medium - Rs. ${p.prices.Medium}</option>
+                            <option value="Large">Large - Rs. ${p.prices.Large}</option>
+                        </select>
                     </div>
                     <button class="btn" onclick="addToCart(${p.id})">Add to Cart</button>
                 </div>
@@ -80,8 +85,12 @@
         }
 
         function addToCart(id) {
-            const product = products.find(p => p.id === id);
-            cart.push(product);
+            const pizza = pizzas.find(p => p.id === id);
+            const sizeSelect = document.getElementById(`size-${id}`);
+            const selectedSize = sizeSelect.value;
+            const price = pizza.prices[selectedSize];
+
+            cart.push({ name: pizza.name, size: selectedSize, price: price });
             updateCartUI();
         }
 
@@ -91,7 +100,7 @@
             if (cart.length === 0) {
                 summary.innerText = "No items added to cart yet.";
             } else {
-                let text = cart.map(item => `- ${item.name} (Rs. ${item.price})`).join('\n');
+                let text = cart.map(item => `- ${item.name} (${item.size}) - Rs. ${item.price}`).join('\n');
                 let total = cart.reduce((sum, item) => sum + item.price, 0);
                 summary.innerText = text + `\nTotal: Rs. ${total}`;
             }
@@ -99,7 +108,7 @@
 
         function sendToWhatsApp() {
             if (cart.length === 0) {
-                alert("Pehle kuch products cart mein add karein!");
+                alert("Pehle menu se koi pizza cart mein add karein!");
                 return;
             }
             const name = document.getElementById('custName').value;
@@ -107,16 +116,16 @@
             const address = document.getElementById('custAddress').value;
 
             if (!name || !phone || !address) {
-                alert("Baraye meherbani apna Naam, Phone aur Address likhein!");
+                alert("Baraye meherbani apna Naam, Phone aur Delivery Address likhein!");
                 return;
             }
 
-            let orderText = `*New Order Received from RKD Store*%0A`;
+            let orderText = `*🍕 New Order For 3S Pizza*%0A`;
             orderText += `Name: ${name}%0A`;
             orderText += `Phone: ${phone}%0A`;
-            orderText += `Address: ${address}%0A%0A*Items:*%0A`;
+            orderText += `Address: ${address}%0A%0A*Order Items:*%0A`;
             cart.forEach(item => {
-                orderText += `- ${item.name} (Rs. ${item.price})%0A`;
+                orderText += `- ${item.name} (${item.size}) - Rs. ${item.price}%0A`;
             });
             let total = cart.reduce((sum, item) => sum + item.price, 0);
             orderText += `%0A*Total Amount:* Rs. ${total}`;
@@ -126,7 +135,7 @@
             window.open(`https://wa.me/${ownerWhatsApp}?text=${orderText}`, '_blank');
         }
 
-        renderProducts();
+        renderPizzas();
     </script>
 </body>
 </html>
