@@ -1,136 +1,165 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3S Pizza - Online Store</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 50px; }
-        header { background: #1e293b; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f97316; position: sticky; top: 0; z-index: 100; }
-        header h1 { font-size: 20px; color: #f97316; text-transform: uppercase; letter-spacing: 1px; }
-        .cart-badge { background: #ef4444; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
-        .banner { background: linear-gradient(135deg, #ea580c, #dc2626); padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
-        .banner h2 { font-size: 22px; margin-bottom: 5px; }
-        .banner p { font-size: 13px; color: #ffedd5; }
-        .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .product-card { background: #1e293b; border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: space-between; }
-        .product-card h3 { font-size: 15px; margin-bottom: 5px; color: #f1f5f9; }
-        select { width: 100%; padding: 6px; margin-bottom: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 4px; color: white; font-size: 12px; }
-        .btn { background: #f97316; color: #fff; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; width: 100%; }
-        .btn:hover { background: #ea580c; }
-        .checkout-section { background: #1e293b; margin-top: 25px; padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
-        .checkout-section h3 { margin-bottom: 12px; font-size: 16px; color: #f97316; }
-        .input-field { width: 100%; padding: 10px; margin-bottom: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; color: white; font-size: 14px; }
-        .cart-items { font-size: 13px; margin-bottom: 10px; color: #cbd5e1; max-height: 120px; overflow-y: auto; }
-        .whatsapp-btn { width: 100%; background: #22c55e; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; margin-top: 5px; }
-        .whatsapp-btn:hover { background: #16a34a; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Short Video App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* مین ویڈیو کنٹینر جو اسکرول اسنیپنگ کنٹرول کرتا ہے */
+    .app-container {
+      height: 100vh;
+      width: 100vw;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none; /* Firefox کے لیے اسکرول بار چھپانا */
+    }
+    .app-container::-webkit-scrollbar {
+      display: none; /* Chrome/Safari کے لیے اسکرول بار چھپانا */
+    }
+
+    /* ہر ایک ویڈیو سلائیڈ */
+    .video-card {
+      position: relative;
+      height: 100vh;
+      width: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #111;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* دائیں طرف لائک اور شیئر کے بٹن */
+    .actions {
+      position: absolute;
+      right: 15px;
+      bottom: 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .action-btn {
+      background: rgba(0, 0, 0, 0.5);
+      border: none;
+      color: white;
+      font-size: 24px;
+      padding: 12px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .action-btn.liked {
+      color: #ff2b55;
+      transform: scale(1.2);
+    }
+
+    /* نیچے یوزر نیم اور کیپشن */
+    .video-info {
+      position: absolute;
+      bottom: 30px;
+      left: 15px;
+      z-index: 10;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+    }
+
+    .video-info h3 {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+  </style>
 </head>
 <body>
 
-    <header>
-        <h1>🍕 3S Pizza</h1>
-        <div class="cart-badge" id="cartCount">Cart: 0</div>
-    </header>
-
-    <div class="container">
-        <div class="banner">
-            <h2>Welcome to 3S Pizza Point</h2>
-            <p>Garama-Garam Pizza order karein aur WhatsApp par bhejein!</p>
-        </div>
-
-        <div class="products-grid" id="productGrid"></div>
-
-        <div class="checkout-section">
-            <h3>🛒 Order Summary</h3>
-            <div class="cart-items" id="cartSummary">No items added to cart yet.</div>
-            <input type="text" id="custName" class="input-field" placeholder="Apka Naam (Your Name)">
-            <input type="text" id="custPhone" class="input-field" placeholder="Apka Phone Number">
-            <input type="text" id="custAddress" class="input-field" placeholder="Delivery Address">
-            <button class="whatsapp-btn" onclick="sendToWhatsApp()">Send Order on WhatsApp 🚀</button>
-        </div>
+  <div class="app-container" id="feed">
+    
+    <!-- پہلی ویڈیو -->
+    <div class="video-card">
+      <video src="https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4" loop muted playsinline></video>
+      <div class="actions">
+        <button class="action-btn like-btn" onclick="toggleLike(this)">❤️</button>
+        <button class="action-btn">💬</button>
+        <button class="action-btn">🔗</button>
+      </div>
+      <div class="video-info">
+        <h3>@rkd_official</h3>
+        <p>خوبصورت قدرتی مناظر #nature #vlog</p>
+      </div>
     </div>
 
-    <script>
-        const pizzas = [
-            { id: 1, name: "Fajita Special Pizza", prices: { Small: 650, Medium: 1200, Large: 1800 } },
-            { id: 2, name: "Chicken Tikka Pizza", prices: { Small: 600, Medium: 1100, Large: 1700 } },
-            { id: 3, name: "Super Creamy Crown", prices: { Small: 750, Medium: 1350, Large: 2000 } },
-            { id: 4, name: "3S Special Supreme", prices: { Small: 800, Medium: 1450, Large: 2200 } }
-        ];
+    <!-- دوسری ویڈیو -->
+    <div class="video-card">
+      <video src="https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4" loop muted playsinline></video>
+      <div class="actions">
+        <button class="action-btn like-btn" onclick="toggleLike(this)">❤️</button>
+        <button class="action-btn">💬</button>
+        <button class="action-btn">🔗</button>
+      </div>
+      <div class="video-info">
+        <h3>@rana_shoaib</h3>
+        <p>سمندر کی لہریں #travel #pakistan</p>
+      </div>
+    </div>
 
-        let cart = [];
+  </div>
 
-        function renderPizzas() {
-            const grid = document.getElementById('productGrid');
-            grid.innerHTML = pizzas.map(p => `
-                <div class="product-card">
-                    <div>
-                        <h3>${p.name}</h3>
-                        <select id="size-${p.id}">
-                            <option value="Small">Small - Rs. ${p.prices.Small}</option>
-                            <option value="Medium" selected>Medium - Rs. ${p.prices.Medium}</option>
-                            <option value="Large">Large - Rs. ${p.prices.Large}</option>
-                        </select>
-                    </div>
-                    <button class="btn" onclick="addToCart(${p.id})">Add to Cart</button>
-                </div>
-            `).join('');
+  <script>
+    const videos = document.querySelectorAll('video');
+
+    // صرف اسکرین پر نظر آنے والی ویڈیو کو چلانے (Auto-play) کا کوڈ
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.play();
+        } else {
+          entry.target.pause();
+          entry.target.currentTime = 0; // ویڈیو دوبارہ شروع سے ری سیٹ ہو جائے
         }
+      });
+    }, { threshold: 0.7 }); // جب 70% ویڈیو اسکرین پر ہو
 
-        function addToCart(id) {
-            const pizza = pizzas.find(p => p.id === id);
-            const sizeSelect = document.getElementById(`size-${id}`);
-            const selectedSize = sizeSelect.value;
-            const price = pizza.prices[selectedSize];
+    videos.forEach(video => {
+      observer.observe(video);
 
-            cart.push({ name: pizza.name, size: selectedSize, price: price });
-            updateCartUI();
+      // ویڈیو پر کلک کرنے سے آواز (Mute/Unmute) یا پلے/پاز کنٹرول
+      video.addEventListener('click', () => {
+        if (video.paused) {
+          video.play();
+        } else {
+          video.pause();
         }
+        video.muted = false; // کلک کرنے پر آواز آن ہو جائے گی
+      });
+    });
 
-        function updateCartUI() {
-            document.getElementById('cartCount').innerText = `Cart: ${cart.length}`;
-            const summary = document.getElementById('cartSummary');
-            if (cart.length === 0) {
-                summary.innerText = "No items added to cart yet.";
-            } else {
-                let text = cart.map(item => `- ${item.name} (${item.size}) - Rs. ${item.price}`).join('\n');
-                let total = cart.reduce((sum, item) => sum + item.price, 0);
-                summary.innerText = text + `\nTotal: Rs. ${total}`;
-            }
-        }
+    // لائک بٹن کا فنکشن
+    function toggleLike(btn) {
+      btn.classList.toggle('liked');
+    }
+  </script>
 
-        function sendToWhatsApp() {
-            if (cart.length === 0) {
-                alert("Pehle menu se koi pizza cart mein add karein!");
-                return;
-            }
-            const name = document.getElementById('custName').value;
-            const phone = document.getElementById('custPhone').value;
-            const address = document.getElementById('custAddress').value;
-
-            if (!name || !phone || !address) {
-                alert("Baraye meherbani apna Naam, Phone aur Delivery Address likhein!");
-                return;
-            }
-
-            let orderText = `*🍕 New Order For 3S Pizza*%0A`;
-            orderText += `Name: ${name}%0A`;
-            orderText += `Phone: ${phone}%0A`;
-            orderText += `Address: ${address}%0A%0A*Order Items:*%0A`;
-            cart.forEach(item => {
-                orderText += `- ${item.name} (${item.size}) - Rs. ${item.price}%0A`;
-            });
-            let total = cart.reduce((sum, item) => sum + item.price, 0);
-            orderText += `%0A*Total Amount:* Rs. ${total}`;
-
-            const ownerWhatsApp = "923235589426"; // Apna WhatsApp number yahan likhein
-            window.open(`https://wa.me/${ownerWhatsApp}?text=${orderText}`, '_blank');
-        }
-
-        renderPizzas();
-    </script>
 </body>
 </html>
