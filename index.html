@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3S Pizza Store - Online Ordering</title>
+    <title>3S Pizza - Online Store</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 50px; }
@@ -17,9 +17,8 @@
         .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .product-card { background: #1e293b; border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: space-between; }
         .product-card h3 { font-size: 15px; margin-bottom: 5px; color: #f1f5f9; }
-        .product-card .price { font-size: 13px; color: #f97316; font-weight: bold; margin-bottom: 10px; }
         select { width: 100%; padding: 6px; margin-bottom: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 4px; color: white; font-size: 12px; }
-        .btn { background: #f97316; color: #fff; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 12px; width: 100%; }
+        .btn { background: #f97316; color: #fff; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; width: 100%; }
         .btn:hover { background: #ea580c; }
         .checkout-section { background: #1e293b; margin-top: 25px; padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
         .checkout-section h3 { margin-bottom: 12px; font-size: 16px; color: #f97316; }
@@ -39,19 +38,17 @@
     <div class="container">
         <div class="banner">
             <h2>Welcome to 3S Pizza Point</h2>
-            <p>Garama-Garam Pizza order karein aur foran WhatsApp par rabta karein!</p>
+            <p>Garama-Garam Pizza order karein aur WhatsApp par bhejein!</p>
         </div>
 
-        <div class="products-grid" id="productGrid">
-            <!-- Dynamic Pizzas -->
-        </div>
+        <div class="products-grid" id="productGrid"></div>
 
         <div class="checkout-section">
             <h3>🛒 Order Summary</h3>
             <div class="cart-items" id="cartSummary">No items added to cart yet.</div>
             <input type="text" id="custName" class="input-field" placeholder="Apka Naam (Your Name)">
             <input type="text" id="custPhone" class="input-field" placeholder="Apka Phone Number">
-            <input type="text" id="custAddress" class="input-field" placeholder="Delivery Address / Location">
+            <input type="text" id="custAddress" class="input-field" placeholder="Delivery Address">
             <button class="whatsapp-btn" onclick="sendToWhatsApp()">Send Order on WhatsApp 🚀</button>
         </div>
     </div>
@@ -129,8 +126,7 @@
             let total = cart.reduce((sum, item) => sum + item.price, 0);
             orderText += `%0A*Total Amount:* Rs. ${total}`;
 
-            // Apna WhatsApp number yahan dalein (jaise 923XXXXXXXXX)
-            const ownerWhatsApp = "923000000000"; 
+            const ownerWhatsApp = "923000000000"; // Apna WhatsApp number yahan likhein
             window.open(`https://wa.me/${ownerWhatsApp}?text=${orderText}`, '_blank');
         }
 
