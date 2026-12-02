@@ -19,19 +19,17 @@
       overflow: hidden;
     }
 
-    /* مین ویڈیو کنٹینر جو اسکرول اسنیپنگ کنٹرول کرتا ہے */
     .app-container {
       height: 100vh;
       width: 100vw;
       overflow-y: scroll;
       scroll-snap-type: y mandatory;
-      scrollbar-width: none; /* Firefox کے لیے اسکرول بار چھپانا */
+      scrollbar-width: none;
     }
     .app-container::-webkit-scrollbar {
-      display: none; /* Chrome/Safari کے لیے اسکرول بار چھپانا */
+      display: none;
     }
 
-    /* ہر ایک ویڈیو سلائیڈ */
     .video-card {
       position: relative;
       height: 100vh;
@@ -49,7 +47,6 @@
       object-fit: cover;
     }
 
-    /* دائیں طرف لائک اور شیئر کے بٹن */
     .actions {
       position: absolute;
       right: 15px;
@@ -62,13 +59,17 @@
     }
 
     .action-btn {
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.6);
       border: none;
       color: white;
-      font-size: 24px;
-      padding: 12px;
+      font-size: 22px;
+      width: 45px;
+      height: 45px;
       border-radius: 50%;
       cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       transition: transform 0.2s;
     }
 
@@ -77,7 +78,6 @@
       transform: scale(1.2);
     }
 
-    /* نیچے یوزر نیم اور کیپشن */
     .video-info {
       position: absolute;
       bottom: 30px;
@@ -94,68 +94,39 @@
 </head>
 <body>
 
-  <div class="app-container" id="feed">
+  <div class="app-container">
     
     <!-- پہلی ویڈیو -->
     <div class="video-card">
-      <video src="https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4" loop muted playsinline></video>
+      <video src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" loop playsinline controls></video>
       <div class="actions">
-        <button class="action-btn like-btn" onclick="toggleLike(this)">❤️</button>
+        <button class="action-btn" onclick="toggleLike(this)">❤️</button>
         <button class="action-btn">💬</button>
         <button class="action-btn">🔗</button>
       </div>
       <div class="video-info">
         <h3>@rkd_official</h3>
-        <p>خوبصورت قدرتی مناظر #nature #vlog</p>
+        <p>شارٹ ویڈیو ایپ #vlog #trending</p>
       </div>
     </div>
 
     <!-- دوسری ویڈیو -->
     <div class="video-card">
-      <video src="https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4" loop muted playsinline></video>
+      <video src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" loop playsinline controls></video>
       <div class="actions">
-        <button class="action-btn like-btn" onclick="toggleLike(this)">❤️</button>
+        <button class="action-btn" onclick="toggleLike(this)">❤️</button>
         <button class="action-btn">💬</button>
         <button class="action-btn">🔗</button>
       </div>
       <div class="video-info">
         <h3>@rana_shoaib</h3>
-        <p>سمندر کی لہریں #travel #pakistan</p>
+        <p>فطرت کے نظارے #nature #pakistan</p>
       </div>
     </div>
 
   </div>
 
   <script>
-    const videos = document.querySelectorAll('video');
-
-    // صرف اسکرین پر نظر آنے والی ویڈیو کو چلانے (Auto-play) کا کوڈ
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.play();
-        } else {
-          entry.target.pause();
-          entry.target.currentTime = 0; // ویڈیو دوبارہ شروع سے ری سیٹ ہو جائے
-        }
-      });
-    }, { threshold: 0.7 }); // جب 70% ویڈیو اسکرین پر ہو
-
-    videos.forEach(video => {
-      observer.observe(video);
-
-      // ویڈیو پر کلک کرنے سے آواز (Mute/Unmute) یا پلے/پاز کنٹرول
-      video.addEventListener('click', () => {
-        if (video.paused) {
-          video.play();
-        } else {
-          video.pause();
-        }
-        video.muted = false; // کلک کرنے پر آواز آن ہو جائے گی
-      });
-    });
-
-    // لائک بٹن کا فنکشن
     function toggleLike(btn) {
       btn.classList.toggle('liked');
     }
